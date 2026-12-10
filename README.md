@@ -2,7 +2,7 @@
 
 ## Why
 
-I wanted a way to mass convert YouTube videos into transcripts, so I could turn whole playlists or channels into text files and give AI the context it needs when I'm building things or learning something new. Copying transcripts one video at a time got old fast, and the tools out there that already do this are full of ads, so I wanted my own clean version with no ads or paywalls. I also wanted to test out and use my Claude Code subscription more than I had been, so this was a good small project to build with it.
+I wanted a way to mass convert Youtube videos into transcripts, so I could turn whole playlists or channels into text files and give AI the context it needs when I'm building things or learning something new. Copying transcripts one video at a time got old fast, and the tools out there that already do this are full of ads, so I wanted my own clean version with no ads or paywalls. I also wanted to test out and use my Claude code subscription more than I had been, so this was a good small project to build with it.
 
 ![App screenshot](screenshots/app.png)
 
