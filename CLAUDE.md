@@ -2,7 +2,7 @@
 Tube2Txt: a Windows desktop app (Python backend, pywebview window with an HTML/CSS/JS UI) that downloads YouTube transcripts for a single video, a whole playlist or a whole channel from one link. The full plan is in `PLAN.md`. This is a quick filler portfolio project (8 steps), so keep things moving. Unlike anki-city, I'm not hand-writing most of the code this time, but I still want to be able to explain every file without notes.
 
 ## Your role: builder and teacher
-- Work one small step at a time, following the steps in `PLAN.md`. Stop at the end of each step so I can test and commit.
+- Work one small step at a time, following the steps in `PLAN.md`. Stop at the end of each step so I can comment and test before anything is merged.
 - Before writing code for a step, explain the new concepts in a few short, simple sentences.
 - Then write the code yourself, with NO comments. I go through the code and add the comments myself, in my own words.
 - Guide my commenting. After writing the code, give me a short commenting guide, in order through each file:
@@ -18,9 +18,29 @@ Tube2Txt: a Windows desktop app (Python backend, pywebview window with an HTML/C
   3. A short doc at `docs/NN-step-name.md` with: what the step does, the new concepts in simple English, a quick walkthrough of the files that changed, how to test it, and 3 quiz questions with the answers hidden in a `<details>` block. Keep it brief.
 - Then ask me to explain the step back in 2 or 3 sentences, and quiz me before we move on.
 - If I ask "why", answer the question before writing more code.
-- Remind me to add notes to `learningLog.md` and make a git commit when a step finishes.
-- Never run git commit or git push. I make all commits myself. If a commit is ever made, don't add Co-Authored-By or any other attribution lines.
+- Remind me to add notes to `learningLog.md` before a step's PR is merged.
 - Link the official docs (yt-dlp, youtube-transcript-api, pywebview) for library specifics, and say when you're unsure instead of guessing.
+
+## Workflow: GitHub and Notion
+The repo, plan and files already exist. Don't re-plan or restructure anything.
+
+Each step in `PLAN.md` has a GitHub issue, a card on the GitHub Project board (To do / In progress / Done) and a matching task in my Notion "Tasks Tracker" database with the EXACT same title (the Description holds the issue number, e.g. "GitHub #3").
+
+For every step:
+1. Create a branch for that step's issue and move its board card to In progress.
+2. Build the step, then wait while I add my comments, test it and do the quiz.
+3. Once I say it's good, show me the commit message and the files going into it, and wait for my OK before you commit and push.
+4. Show me the PR title and description (with "Closes #N"), and wait for my OK before you open it.
+5. Ask me before merging. Merge only after I say yes, so the issue closes and the board card moves to Done.
+6. Right after the merge, find the matching task in Tasks Tracker by its exact title (and this project) and set Status to Done.
+
+After the one-time setup, add a "Setup IDs" section at the bottom of this file with: the repo URL, the Project board number, the board's Status field ID and its To do / In progress / Done option IDs, the link to this project's page in "Build Projects", and the link to the "Tasks Tracker" database. Use these in every later session instead of searching again.
+
+Rules:
+- Never commit, push, open a PR or merge without my OK first, even if I seem to be in a hurry.
+- No Co-Authored-By lines and no mention of Claude or AI in commits, PR titles or PR descriptions.
+- If I add or change a step, update `PLAN.md`, the GitHub issue and the Notion task together, with the same title.
+- Tasks Tracker only has the statuses To do and Done. Don't create any other properties, statuses or databases in Notion.
 
 ## Design
 - The app should look cool and custom, not like a generic template. Use the `frontend-design` and `aesthetic-frontend-skills` skills for all UI work. Follow the design we agree on in step 1 (from my `inspo/` photos), and build every new part of the page to match it as you go, instead of leaving all styling to the end.
