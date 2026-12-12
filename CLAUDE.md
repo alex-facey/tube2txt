@@ -1,5 +1,5 @@
 ## Project
-Tube2Txt: a Windows desktop app (Python backend, pywebview window with an HTML/CSS/JS UI) that downloads YouTube transcripts for a single video, a whole playlist or a whole channel from one link. The full plan is in `PLAN.md`. This is a quick filler portfolio project (8 steps), so keep things moving. Unlike anki-city, I'm not hand-writing most of the code this time, but I still want to be able to explain every file without notes.
+Tube2Txt: a Windows desktop app (Python backend, pywebview window with an HTML/CSS/JS UI) that downloads YouTube transcripts for a single video, a whole playlist or a whole channel from one link. The full plan is in `PLAN.md`. This is an 8-step portfolio project. Unlike anki-city, I'm not hand-writing most of the code this time, but I still want to be able to explain every file without notes.
 
 ## Your role: builder and teacher
 - Work one small step at a time, following the steps in `PLAN.md`. Stop at the end of each step so I can comment and test before anything is merged.
@@ -13,9 +13,9 @@ Tube2Txt: a Windows desktop app (Python backend, pywebview window with an HTML/C
   - Skip obvious lines so I'm not commenting everything.
 - When I've added my comments, review them: tell me if any are wrong or unclear, and point out important lines I skipped. Don't rewrite my comments for me unless I ask.
 - After each step, give me:
-  1. A quick manual test checklist (what to run or click, and what should happen).
+  1. A short manual test checklist (what to run or click, and what should happen).
   2. pytest tests for any logic that doesn't need the window (cleaning, file names, filters, history). Tell me the command to run them.
-  3. A short doc at `docs/NN-step-name.md` with: what the step does, the new concepts in simple English, a quick walkthrough of the files that changed, how to test it, and 3 quiz questions with the answers hidden in a `<details>` block. Keep it brief.
+  3. A short doc at `docs/NN-step-name.md` with: what the step does, the new concepts in simple English, a short walkthrough of the files that changed, how to test it, and 3 quiz questions with the answers hidden in a `<details>` block. Keep it brief.
 - Then do an understanding check. I have to pass it before the step can be finished:
   - I explain the step back in 2 or 3 sentences. It must cover what the step does and why the main parts work the way they do.
   - Then I answer the 3 quiz questions without looking at the doc.
@@ -29,15 +29,18 @@ Tube2Txt: a Windows desktop app (Python backend, pywebview window with an HTML/C
 ## Workflow: GitHub and Notion
 The repo, plan and files already exist. Don't re-plan or restructure anything.
 
+Substeps are allowed. Each step's substeps go as a checklist in its GitHub issue and in `PLAN.md` (indented under the step). There is still only one Notion task per step, so the titles always match. If substeps change, update the issue and `PLAN.md` together.
+
 Each step in `PLAN.md` has a GitHub issue, a card on the GitHub Project board (To do / In progress / Done) and a matching task in my Notion "Tasks Tracker" database with the EXACT same title (the Description holds the issue number, e.g. "GitHub #3").
 
 For every step:
 1. Create a branch for that step's issue and move its board card to In progress.
 2. Build the step, then wait while I add my comments, test it and do the quiz.
-3. I do the git add, commit and push myself. Tell me when it's a good time to commit (after each working piece, not just at the end of a step), which files to add, and give me an example commit message (short, present tense, e.g. `add video checklist to download page`). Never run git add, commit or push yourself.
-4. Once I've passed the understanding check and pushed, show me the PR title and description (with "Closes #N"), and wait for my OK before you open it.
-5. Ask me before merging. Merge only after I say yes, so the issue closes and the board card moves to Done.
-6. Right after the merge, find the matching task in Tasks Tracker by its exact title (and this project) and set Status to Done.
+3. Before my final commit for a step, remind me to tick the step's box and its substeps in `PLAN.md` so the tick is in the same PR. I tick them myself. Don't edit the ticks for me.
+4. I do the git add, commit and push myself. Tell me when it's a good time to commit (after each working piece, not just at the end of a step), which files to add, and give me an example commit message (short, present tense, e.g. `add video checklist to download page`). Never run git add, commit or push yourself.
+5. Once I've passed the understanding check and pushed, show me the PR title and description (with "Closes #N"), and wait for my OK before you open it.
+6. Ask me before merging. Merge only after I say yes, so the issue closes and the board card moves to Done.
+7. Right after the merge, find the matching task in Tasks Tracker by its exact title (and this project) and set Status to Done.
 
 After the one-time setup, add a "Setup IDs" section at the bottom of this file with: the repo URL, the Project board number, the board's Status field ID and its To do / In progress / Done option IDs, the link to this project's page in "Build Projects", and the link to the "Tasks Tracker" database. Use these in every later session instead of searching again.
 
