@@ -20,7 +20,7 @@ It should look cool and custom, not like a default app with new colours. Startin
 
 ## Steps
 
-Small, quick project: 8 steps, all features included.
+8 steps, all features included. Steps can have substeps, listed as a checklist under the step.
 
 - [ ] Step 1: Skills, design and setup
   - AI installs the design skills into this project by running these itself (then I start a new session if they don't show up in the skills list):
@@ -33,7 +33,7 @@ Small, quick project: 8 steps, all features included.
 - [ ] Step 4: Output options (file types txt, md, srt, vtt, json, plus an "AI-ready" markdown format: a heading per video with title, channel, date and link, then the clean text, with a hover tooltip on it explaining what it adds and why it helps AI; name templates with a live preview, default is just the video title `{title}`; metadata header; a token counter showing roughly how many tokens each file is)
 - [ ] Step 5: Clean mode, merge mode and copy (merge is txt, md, AI-ready and json only; the token counter shows the total for the merged file; a "Copy all" button copies every transcript from the last download as one block, merged or not, ready to paste into Claude)
 - [ ] Step 6: Filters and skip already-downloaded (date range, min/max length, skip Shorts and livestreams; a saved list of video IDs plus a button to clear it)
-- [ ] Step 7: Watch a channel (a watchlist of channels; new uploads are checked and downloaded every time I open the app, plus an optional "check daily" toggle that the app sets up in Windows Task Scheduler for me, which runs a quick check once a day and then closes, so nothing stays running in the background)
+- [ ] Step 7: Watch a channel (a watchlist of channels; new uploads are checked and downloaded every time I open the app, plus an optional "check daily" toggle that the app sets up in Windows Task Scheduler for me, which runs a short check once a day and then closes, so nothing stays running in the background)
 - [ ] Step 8: Polish and release (custom pixel touches: block-style progress bar, hover and click effects, blinking cursor, pixel logo, small animations; then .exe with PyInstaller, README screenshot or GIF, GitHub release)
 
 ## File split
@@ -88,7 +88,7 @@ tube2txt/
 | `core/filters.py` | Date, length, Shorts and livestream filters | 6 |
 | `core/history.py` | Remembers which videos I already downloaded | 6 |
 | `core/watcher.py` | The watchlist and checking channels for new uploads | 7 |
-| `cli.py` | The quick daily check that Task Scheduler runs | 7 |
+| `cli.py` | The daily check that Task Scheduler runs | 7 |
 | `tests/` | One test file per core file (e.g. `test_cleaner.py`) | each step |
 
 The `core/` files are plain Python and never touch the UI. The page only talks to them through `api.py`.
