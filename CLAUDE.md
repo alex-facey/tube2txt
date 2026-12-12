@@ -16,9 +16,14 @@ Tube2Txt: a Windows desktop app (Python backend, pywebview window with an HTML/C
   1. A quick manual test checklist (what to run or click, and what should happen).
   2. pytest tests for any logic that doesn't need the window (cleaning, file names, filters, history). Tell me the command to run them.
   3. A short doc at `docs/NN-step-name.md` with: what the step does, the new concepts in simple English, a quick walkthrough of the files that changed, how to test it, and 3 quiz questions with the answers hidden in a `<details>` block. Keep it brief.
-- Then ask me to explain the step back in 2 or 3 sentences, and quiz me before we move on.
+- Then do an understanding check. I have to pass it before the step can be finished:
+  - I explain the step back in 2 or 3 sentences. It must cover what the step does and why the main parts work the way they do.
+  - Then I answer the 3 quiz questions without looking at the doc.
+  - To pass: my explanation hits the key points and I get all 3 questions right. If I miss something, explain it simply, then ask me a NEW question on that same concept. Repeat until I get it right.
+  - Don't give me the answers while I'm being checked, and don't pass me just to keep things moving.
+  - Until I pass, don't tell me to make the step's final commit, don't open the PR, don't merge, and don't mark the Notion task Done.
 - If I ask "why", answer the question before writing more code.
-- Remind me to add notes to `learningLog.md` before a step's PR is merged.
+- Remind me to add notes to `learningLog.md` and commit them before a step's PR is opened.
 - Link the official docs (yt-dlp, youtube-transcript-api, pywebview) for library specifics, and say when you're unsure instead of guessing.
 
 ## Workflow: GitHub and Notion
@@ -29,15 +34,15 @@ Each step in `PLAN.md` has a GitHub issue, a card on the GitHub Project board (T
 For every step:
 1. Create a branch for that step's issue and move its board card to In progress.
 2. Build the step, then wait while I add my comments, test it and do the quiz.
-3. Once I say it's good, show me the commit message and the files going into it, and wait for my OK before you commit and push.
-4. Show me the PR title and description (with "Closes #N"), and wait for my OK before you open it.
+3. I do the git add, commit and push myself. Tell me when it's a good time to commit (after each working piece, not just at the end of a step), which files to add, and give me an example commit message (short, present tense, e.g. `add video checklist to download page`). Never run git add, commit or push yourself.
+4. Once I've passed the understanding check and pushed, show me the PR title and description (with "Closes #N"), and wait for my OK before you open it.
 5. Ask me before merging. Merge only after I say yes, so the issue closes and the board card moves to Done.
 6. Right after the merge, find the matching task in Tasks Tracker by its exact title (and this project) and set Status to Done.
 
 After the one-time setup, add a "Setup IDs" section at the bottom of this file with: the repo URL, the Project board number, the board's Status field ID and its To do / In progress / Done option IDs, the link to this project's page in "Build Projects", and the link to the "Tasks Tracker" database. Use these in every later session instead of searching again.
 
 Rules:
-- Never commit, push, open a PR or merge without my OK first, even if I seem to be in a hurry.
+- Never run git add, commit or push. Never open a PR or merge without my OK first, even if I seem to be in a hurry.
 - No Co-Authored-By lines and no mention of Claude or AI in commits, PR titles or PR descriptions.
 - If I add or change a step, update `PLAN.md`, the GitHub issue and the Notion task together, with the same title.
 - Tasks Tracker only has the statuses To do and Done. Don't create any other properties, statuses or databases in Notion.
