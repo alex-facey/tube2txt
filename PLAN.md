@@ -107,7 +107,8 @@ For every step:
 3. I go through the code and add comments in my own words, asking about anything I don't understand. AI checks my comments.
 4. I run the manual test checklist and the pytest tests.
 5. I explain the step back in my own words and do the quiz.
-6. I write my rough notes in `learningLog.md` and commit.
+6. I write my rough notes in `learningLog.md`.
+7. AI makes the commit, pushes, opens the PR and merges it. I only confirm each one (and the commit message) first. No AI attribution anywhere.
 
 The goal is that I can explain every file in this project without notes, even though I didn't type all of it.
 
