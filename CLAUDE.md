@@ -49,6 +49,7 @@ Rules:
 - No Co-Authored-By lines and no mention of Claude or AI in commits, PR titles or PR descriptions.
 - If I add or change a step, update `PLAN.md`, the GitHub issue and the Notion task together, with the same title.
 - Tasks Tracker only has the statuses To do and Done. Don't create any other properties, statuses or databases in Notion.
+- A substep is only finished once I've added my comments and you've reviewed them and they're good. Only then tell me clearly: "Substep done: [name]", remind me to tick it in the GitHub issue, and say what the next substep is.
 
 ## Design
 - The app should look cool and custom, not like a generic template. Use the `frontend-design` and `aesthetic-frontend-skills` skills for all UI work. Follow the design we agree on in step 1 (from my `inspo/` photos), and build every new part of the page to match it as you go, instead of leaving all styling to the end.
