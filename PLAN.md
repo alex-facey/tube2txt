@@ -14,7 +14,7 @@ Paste a YouTube link (a video, playlist or whole channel) and the app downloads 
 
 ## Look
 
-Layout: a sidebar with pages (Download, Watchlist, History, Settings). Every option (file types, clean mode, merge, filters, etc.) has a small info icon with a hover tooltip saying what it does.
+Layout: a sidebar with pages (Download, Watchlist, History, Settings). Only the non-obvious options (e.g. AI-ready format, clean mode, merge mode, name templates) have a small info icon with a hover tooltip saying what it does. Obvious options get no tooltip.
 
 It should look cool and custom, not like a default app with new colours. Starting idea: black, white and grey, square corners, pixel fonts (Press Start 2P for titles and buttons, VT323 for body text and the log; both free under the OFL licence, so the licence files go in the repo). The real look comes from my inspiration photos in step 1, and every step builds its parts of the page to match that design. Ideas: a pixel art logo, a block-style progress bar, a terminal-style log, buttons that invert on hover, a blinking cursor in the link box.
 
@@ -28,13 +28,58 @@ It should look cool and custom, not like a default app with new colours. Startin
     - `npx -y skills add alexiseverage/aesthetic-frontend-skills --agent claude-code`
   - I put inspiration screenshots in an `inspo/` folder. AI uses the skills to name the aesthetic, describe the vibe back to me and build a mockup of the main screen as an HTML page I can open in my browser.
   - Once I like it: venv, requirements.txt, folder structure, and the mockup becomes the real pywebview window, where I paste a video, playlist or channel link and see every video found as a checklist (all ticked by default, I can untick any I don't want).
+  - [ ] Install design skills
+  - [ ] Describe the aesthetic from inspo/
+  - [ ] HTML mockup of the main screen
+  - [ ] venv, requirements.txt, folders
+  - [ ] `app.py` opens the pywebview window
+  - [ ] `fetcher.py` and `api.py` find videos
+  - [ ] Checklist of videos in the page, all ticked
+  - [ ] Tests, doc, quiz
 - [ ] Step 2: Save transcripts (get the transcript of every ticked video and save each as .txt in a folder I pick; the app remembers my settings; videos with no captions are skipped and shown in a "no captions" list at the end)
+  - [ ] `transcripts.py` gets captions for one video
+  - [ ] `settings.py` saves and loads settings
+  - [ ] `runner.py` saves each ticked video as .txt
+  - [ ] Folder picker in the page
+  - [ ] "No captions" list at the end
+  - [ ] Tests, doc, quiz
 - [ ] Step 3: Background work (downloads run on a separate thread so the window doesn't freeze, Python sends live updates to the page for the progress bar and log, Stop button, small delay between videos so YouTube doesn't block me)
+  - [ ] Run downloads on a separate thread
+  - [ ] Live progress and log pushed to the page
+  - [ ] Stop button
+  - [ ] Delay between videos
+  - [ ] Tests, doc, quiz
 - [ ] Step 4: Output options (file types txt, md, srt, vtt, json, plus an "AI-ready" markdown format: a heading per video with title, channel, date and link, then the clean text, with a hover tooltip on it explaining what it adds and why it helps AI; name templates with a live preview, default is just the video title `{title}`; metadata header; a token counter showing roughly how many tokens each file is)
+  - [ ] `formats.py` for txt, md, srt, vtt, json
+  - [ ] AI-ready markdown format with tooltip
+  - [ ] `naming.py` templates with live preview
+  - [ ] Metadata header option
+  - [ ] `tokens.py` token counter per file
+  - [ ] Tests, doc, quiz
 - [ ] Step 5: Clean mode, merge mode and copy (merge is txt, md, AI-ready and json only; the token counter shows the total for the merged file; a "Copy all" button copies every transcript from the last download as one block, merged or not, ready to paste into Claude)
+  - [ ] `cleaner.py` clean mode
+  - [ ] Merge mode (txt, md, AI-ready, json)
+  - [ ] Total token count for the merged file
+  - [ ] "Copy all" button
+  - [ ] Tests, doc, quiz
 - [ ] Step 6: Filters and skip already-downloaded (date range, min/max length, skip Shorts and livestreams; a saved list of video IDs plus a button to clear it)
+  - [ ] `filters.py` date range and min/max length
+  - [ ] Skip Shorts and livestreams
+  - [ ] `history.py` saves video IDs and skips them
+  - [ ] Clear history button
+  - [ ] Tests, doc, quiz
 - [ ] Step 7: Watch a channel (a watchlist of channels; new uploads are checked and downloaded every time I open the app, plus an optional "check daily" toggle that the app sets up in Windows Task Scheduler for me, which runs a short check once a day and then closes, so nothing stays running in the background)
+  - [ ] `watcher.py` and the Watchlist page
+  - [ ] Check for new uploads when the app opens
+  - [ ] `cli.py` daily check
+  - [ ] "Check daily" toggle sets up Windows Task Scheduler
+  - [ ] Tests, doc, quiz
 - [ ] Step 8: Polish and release (custom pixel touches: block-style progress bar, hover and click effects, blinking cursor, pixel logo, small animations; then .exe with PyInstaller, README screenshot or GIF, GitHub release)
+  - [ ] Block progress bar, hover and click effects
+  - [ ] Blinking cursor, pixel logo, small animations
+  - [ ] PyInstaller .exe
+  - [ ] README screenshot or GIF
+  - [ ] GitHub release
 
 ## File split
 

@@ -60,3 +60,16 @@ Rules:
 - Plain HTML, CSS and JavaScript for the UI. No frontend framework.
 - Follow the file split in `PLAN.md` (one job per file). Each file only imports what it needs. If a new file seems needed, ask me first.
 - Keep it simple. Don't add features beyond the current step.
+
+
+## Setup IDs
+- Repo: https://github.com/alex-facey/tube2txt
+- GitHub Project board: number 3 (owner alex-facey), https://github.com/users/alex-facey/projects/3, project ID `PVT_kwHOCpFPb84Bv2xY`
+- Status field ID: `PVTSSF_lAHOCpFPb84Bv2xYzht1XVM`
+  - Todo: `f75ad846`
+  - In Progress: `47fc9ee4`
+  - Done: `98236657`
+- Issues #1 to #8 = Steps 1 to 8. Board item IDs (issue 1 to 8): `PVTI_lAHOCpFPb84Bv2xYzhRfNs8`, `PVTI_lAHOCpFPb84Bv2xYzhRfNus`, `PVTI_lAHOCpFPb84Bv2xYzhRfNwg`, `PVTI_lAHOCpFPb84Bv2xYzhRfNxc`, `PVTI_lAHOCpFPb84Bv2xYzhRfNzY`, `PVTI_lAHOCpFPb84Bv2xYzhRfN1Q`, `PVTI_lAHOCpFPb84Bv2xYzhRfN3Q`, `PVTI_lAHOCpFPb84Bv2xYzhRfN5E`
+- Notion project page (in the "Builds" database, called "Build Projects"): https://app.notion.com/p/434b1d9aec0f8032ad35fcff9c465bbe (page ID `434b1d9a-ec0f-8032-ad35-fcff9c465bbe`)
+- Notion "Tasks Tracker" database: https://app.notion.com/p/434b1d9aec0f819aa7c0e852a6c29287 (data source `collection://434b1d9a-ec0f-8068-913f-000b385e3432`)
+- Notion task pages: Step 1 `436b1d9a-ec0f-8103-84d2-fc47173eeb4f`, Step 2 `436b1d9a-ec0f-8131-af29-ee215cc95220`, Step 3 `436b1d9a-ec0f-816a-b2b4-f1ba95cb9b56`, Step 4 `436b1d9a-ec0f-81f3-9a0f-da91a04e3262`, Step 5 `436b1d9a-ec0f-81f8-88d9-d695215a63e0`, Step 6 `436b1d9a-ec0f-812e-8cb7-eafdfc255bb3`, Step 7 `436b1d9a-ec0f-81cb-aa4c-e7939f2011cf`, Step 8 `436b1d9a-ec0f-814d-9a6e-c2cbf7ebf1f0`
