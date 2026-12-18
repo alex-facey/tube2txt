@@ -11,6 +11,18 @@ const selectBox = document.getElementById("select-box");
 const tally = document.getElementById("tally");
 const list = document.getElementById("list");
 const rowTemplate = document.getElementById("row-template");
+const folderLabel = document.getElementById("folder");
+const folderButton = document.getElementById("folder-btn");
+const downloadButton = document.getElementById("download-btn");
+const resultBox = document.getElementById("result");
+const resultLine = document.getElementById("result-line");
+const noCaptionsHead = document.getElementById("no-captions-head");
+const noCaptionsList = document.getElementById("no-captions");
+const failedHead = document.getElementById("failed-head");
+const failedList = document.getElementById("failed");
+
+let videos = [];
+let folder = "";
 
 function formatDuration(seconds) {
   if (!seconds) return "";
@@ -40,6 +52,8 @@ function updateTally() {
 }
 
 function renderVideos(result) {
+  videos = result.videos;
+  resultBox.hidden = true;
   list.replaceChildren();
   for (const video of result.videos) {
     const row = rowTemplate.content.cloneNode(true);
@@ -91,3 +105,61 @@ selectAll.addEventListener("change", () => {
 });
 
 list.addEventListener("change", updateTally);
+
+function showFolder(path) {
+  folder = path || "";
+  folderLabel.textContent = folder || "No folder chosen";
+  folderLabel.title = folder;
+}
+
+function fillList(headElement, listElement, items, describe) {
+  listElement.replaceChildren();
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.textContent = describe(item);
+    listElement.appendChild(li);
+  }
+  headElement.hidden = items.length === 0;
+}
+
+function showResult(outcome) {
+  const { saved, no_captions, failed } = outcome;
+  resultLine.textContent = `Saved ${saved.length} / No captions ${no_captions.length} / Failed ${failed.length}`;
+  fillList(noCaptionsHead, noCaptionsList, no_captions, (video) => video.title);
+  fillList(failedHead, failedList, failed, (video) => `${video.title} (${video.reason})`);
+  resultBox.hidden = false;
+}
+
+function tickedVideos() {
+  const ids = new Set([...rowBoxes()].filter((box) => box.checked).map((box) => box.dataset.id));
+  return videos.filter((video) => ids.has(video.id)).map(({ id, title }) => ({ id, title }));
+}
+
+folderButton.addEventListener("click", async () => {
+  const chosen = await window.pywebview.api.pick_folder();
+  if (chosen) showFolder(chosen);
+});
+
+downloadButton.addEventListener("click", async () => {
+  statusLine.textContent = "";
+  downloadButton.disabled = true;
+  downloadButton.textContent = "Working...";
+  try {
+    const outcome = await window.pywebview.api.start_download(tickedVideos(), folder);
+    if (outcome.ok) {
+      showResult(outcome);
+    } else {
+      statusLine.textContent = outcome.error;
+    }
+  } catch (error) {
+    statusLine.textContent = "Could not reach the app. Try restarting it.";
+  } finally {
+    downloadButton.disabled = false;
+    downloadButton.textContent = "Download";
+  }
+});
+
+window.addEventListener("pywebviewready", async () => {
+  const saved = await window.pywebview.api.get_settings();
+  showFolder(saved.folder);
+});

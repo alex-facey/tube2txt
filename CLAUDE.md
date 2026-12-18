@@ -14,7 +14,7 @@ Tube2Txt: a Windows desktop app (Python backend, pywebview window with an HTML/C
 - The commenting guide for a step has at most 10 spots in total, across all its files. Pick only the most important ones: the top of each main file and the trickiest parts. Skip everything else.
 - When I've added my comments, review them: tell me if any are wrong or unclear, and point out important lines I skipped. Don't rewrite my comments for me unless I ask.
   - Format the review as a list of SHORT one-line bullets, never paragraphs. Each bullet starts with a clickable link to the file and line, e.g. [api.py:4](tube2txt/api.py#L4), then says exactly what to change in plain words (one sentence, two at most).
-  - Every bullet must be a clear to-do I can act on without knowing the concept. Never write vague phrases like "explain the rule" or "say why it's better". If I might not know the concept, give a one-line plain-English explanation of it in the bullet, then the question my comment should answer.
+  - Every bullet must be a clear to-do I can act on without knowing the concept. Never write vague phrases like "explain the rule" or "say why it's better". Assume I don't know the answer: each bullet GIVES me the reason in plain English ("the reason is ..."), and I rewrite it in my own words. Never end a review bullet with "say why" or a question for me to work out.
   - Group the bullets under short headings: Wrong or unclear, Good with small fixes, Skipped.
   - Review ONCE. I make the changes and then it's done: no second or third round of re-checking. Only flag a comment if its meaning is wrong, or if an important spot has no comment at all.
   - Never mention typos, grammar, trailing spaces, or a comment sitting a few lines away from its code. If the comment is near enough, it's fine.
@@ -43,7 +43,7 @@ For every step:
 2. Build the step, then wait while I add my comments, test it and pass the understanding check.
 3. Before my final commit for a step, remind me to tick the main step's box in PLAN.md so the tick is in the same PR. Substep ticks are yours to do; the main step tick is mine.
 4. I do the git add, commit and push myself. After the whole step is done and I've passed the understanding check, tell me which files to add and give me an example commit message (short, present tense, e.g. `add video checklist to download page`). Never run git add, commit or push yourself.
-5. Once I've passed the understanding check and pushed, show me the PR title and description (with "Closes #N"), and wait for my OK before you open it.
+5. Once I've passed the understanding check and pushed, show me the PR title and description (with "Closes #N"), and wait for my OK before you open it. Keep the description SHORT: "Closes #N" plus a few one-line bullets of what the step adds. No "How to test" section.
 6. Ask me before merging. Merge only after I say yes, so the issue closes and the board card moves to Done.
 7. Right after the merge, find the matching task in Tasks Tracker by its exact title (and this project) and set Status to Done.
  
