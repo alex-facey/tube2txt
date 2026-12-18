@@ -8,6 +8,7 @@
 </head>
 <body>
 
+<!-- the icons here are defined once and then reused multiple times throughout the code easier instead of rewriting -->
 <svg class="sprites" aria-hidden="true" focusable="false">
 <symbol id="i-download" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM5 1h2v1h-2zM5 2h2v1h-2zM2 3h8v1h-8zM3 4h6v1h-6zM4 5h4v1h-4zM5 6h2v1h-2zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"/></symbol>
 <symbol id="i-watch" viewBox="0 0 12 12"><path d="M2 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h2v1h-2zM8 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h2v1h-2zM8 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1z"/></symbol>
@@ -57,122 +58,51 @@
       <p>Video, playlist or channel link.</p>
     </header>
 
-    <form class="find" onsubmit="return false">
+    <form class="find" id="find-form">
       <div class="field">
         <span class="prompt" aria-hidden="true">&gt;</span>
-        <input type="text" name="link" value="youtube.com/@slowcircuits"
+        <input type="text" id="link" name="link"
                placeholder="youtube.com/@name" aria-label="YouTube link"
                spellcheck="false" autocomplete="off" autofocus>
       </div>
-      <button class="btn" type="submit">Find videos</button>
+      <button class="btn" id="find-btn" type="submit">Find videos</button>
     </form>
 
-    <section class="panel" aria-label="Videos found">
+    <p class="status" id="status" role="status"></p>
+
+    <section class="panel" id="panel" aria-label="Videos found" hidden>
       <div class="summary">
-        <span class="kind">Channel</span>
-        <span class="name">Slow Circuits</span>
-        <span class="count">12 videos found</span>
+        <span class="kind" id="kind"></span>
+        <span class="name" id="name"></span>
+        <span class="count" id="count"></span>
       </div>
 
       <div class="toolbar">
         <label class="check">
-          <input type="checkbox" checked>
-          <span class="box partial"></span>
+          <input type="checkbox" id="select-all" checked>
+          <span class="box" id="select-box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
           <span>Select all</span>
         </label>
-        <span class="tally">9 of 12 ticked</span>
+        <span class="tally" id="tally"></span>
       </div>
 
-      <ul class="list">
-        <li><label class="row">
-          <input type="checkbox" checked>
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">Soldering your first kit without tears</span><span class="meta">2024-11-02</span>
-          <span class="len">18:42</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox" checked>
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">How a 555 timer actually works</span><span class="meta">2024-10-19</span>
-          <span class="len">12:07</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox">
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">Live: questions about flux</span><span class="meta">2024-10-05</span>
-          <span class="len">1:41:15</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox" checked>
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">Reading a schematic in ten minutes</span><span class="meta">2024-09-21</span>
-          <span class="len">10:03</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox" checked>
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">Why your capacitor went pop</span><span class="meta">2024-09-07</span>
-          <span class="len">9:56</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox" checked>
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">Breadboard layouts that stay tidy</span><span class="meta">2024-08-24</span>
-          <span class="len">14:30</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox">
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">Short: tip of the week</span><span class="meta">2024-08-10</span>
-          <span class="len">0:42</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox" checked>
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">A tiny radio from spare parts</span><span class="meta">2024-07-27</span>
-          <span class="len">22:18</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox" checked>
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">Choosing your first multimeter</span><span class="meta">2024-07-13</span>
-          <span class="len">11:49</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox" checked>
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">The transistor story in nine minutes</span><span class="meta">2024-06-29</span>
-          <span class="len">9:12</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox">
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">Live: build night</span><span class="meta">2024-06-15</span>
-          <span class="len">2:03:11</span>
-        </label></li>
-        <li><label class="row">
-          <input type="checkbox" checked>
-          <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="title">Welcome to the bench</span><span class="meta">2024-06-01</span>
-          <span class="len">3:21</span>
-        </label></li>
-      </ul>
+      <ul class="list" id="list"></ul>
     </section>
+
+    <!-- because theres a undefined amount of rows until the link is pasted in and the number of videos are counted. The template is copied once per video-->
+    <template id="row-template">
+      <li><label class="row">
+        <input type="checkbox" checked>
+        <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="thumb" aria-hidden="true"></span>
+        <span class="title"></span><span class="meta"></span>
+        <span class="len"></span>
+      </label></li>
+    </template>
   </main>
 
 </div>
 
+<script src="app.js"></script>
 </body>
 </html>

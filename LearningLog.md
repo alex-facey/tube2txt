@@ -1,1 +1,2 @@
-
+- the page talks to python through js_api=Api()
+- yotube returns a channel already split into tabs(videos, shorts, live)

@@ -16,6 +16,7 @@
   --u: 4px;
   --side: 264px;
 
+  /* the design is only black and white so  these are checker-dot patterns (25%, 50% and 75% black) that stand in for grey*/
   --d25: conic-gradient(currentColor 25%, transparent 0);
   --d50: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0);
   --d75: conic-gradient(transparent 25%, currentColor 0);
@@ -63,6 +64,7 @@ svg {
   outline-offset: var(--u);
 }
 
+/* four hard edged shadows, one each side, is what makes the square pixel border */
 .btn,
 .field,
 .box,
@@ -308,13 +310,35 @@ svg {
   outline-offset: calc(var(--u) * 2);
 }
 
+[hidden] {
+  display: none !important;
+}
+
+.status {
+  min-height: 28px;
+  margin: 12px var(--u) 0;
+  font-size: 28px;
+}
+
+.status:not(:empty)::before {
+  content: "! ";
+  font-family: var(--pixel);
+  font-size: 16px;
+}
+
+.btn:disabled {
+  cursor: progress;
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .panel {
   position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  margin: 20px 12px 12px var(--u);
+  margin: 8px 12px 12px var(--u);
   background: var(--paper);
 }
 
@@ -539,6 +563,7 @@ li:nth-child(5n) .thumb {
 }
 
 @media (max-width: 880px) {
+  
   :root {
     --side: 104px;
   }
