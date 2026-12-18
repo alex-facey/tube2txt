@@ -43,11 +43,11 @@ It should look cool and custom, not like a default app with new colours. Startin
   - [x] Folder picker in the page
   - [x] "No captions" list at the end
   - [x] Tests, doc, quiz
-- [ ] Step 3: Background work (downloads run on a separate thread so the window doesn't freeze, Python sends live updates to the page for the progress bar and log, Stop button, small delay between videos so YouTube doesn't block me)
-  - [ ] Run downloads on a separate thread
-  - [ ] Live progress and log pushed to the page
-  - [ ] Stop button
-  - [ ] Delay between videos
+- [x] Step 3: Background work (downloads run on a separate thread so the window doesn't freeze, Python sends live updates to the page for the progress bar and log, Stop button, small delay between videos so YouTube doesn't block me)
+  - [x] Run downloads on a separate thread
+  - [x] Live progress and log pushed to the page
+  - [x] Stop button
+  - [x] Delay between videos
   - [x] Tests, doc, quiz
 - [ ] Step 4: Output options (file types txt, md, srt, vtt, json, plus an "AI-ready" markdown format: a heading per video with title, channel, date and link, then the clean text, with a hover tooltip on it explaining what it adds and why it helps AI; name templates with a live preview, default is just the video title `{title}`; metadata header; a token counter showing roughly how many tokens each file is)
   - [ ] `formats.py` for txt, md, srt, vtt, json

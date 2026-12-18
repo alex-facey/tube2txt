@@ -539,9 +539,53 @@ li:nth-child(5n) .thumb {
   text-decoration-thickness: var(--u);
 }
 
+.run {
+  flex: none;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 20px;
+}
+
+.bar {
+  flex: 1;
+  height: 24px;
+  padding: var(--u);
+  border: var(--u) solid var(--ink);
+}
+
+.bar-fill {
+  width: 0;
+  height: 100%;
+  background-image: repeating-linear-gradient(90deg, var(--ink) 0 12px, transparent 0 16px);
+}
+
+.bar-count {
+  font-family: var(--pixel);
+  font-size: 16px;
+}
+
+.log {
+  height: 104px;
+  margin: 0;
+  padding: 6px 20px;
+  overflow-y: auto;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 22px;
+  list-style: none;
+}
+
+.log li::before {
+  content: "> ";
+}
+
 .result {
   flex: none;
-  max-height: 30%;
+  max-height: 22%;
   padding: 8px 20px;
   overflow-y: auto;
   background-image: var(--dots);

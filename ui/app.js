@@ -20,6 +20,12 @@ const noCaptionsHead = document.getElementById("no-captions-head");
 const noCaptionsList = document.getElementById("no-captions");
 const failedHead = document.getElementById("failed-head");
 const failedList = document.getElementById("failed");
+const stopButton = document.getElementById("stop-btn");
+const runBox = document.getElementById("run");
+const bar = document.getElementById("bar");
+const barFill = document.getElementById("bar-fill");
+const barCount = document.getElementById("bar-count");
+const log = document.getElementById("log");
 
 let videos = [];
 let folder = "";
@@ -54,6 +60,7 @@ function updateTally() {
 function renderVideos(result) {
   videos = result.videos;
   resultBox.hidden = true;
+  runBox.hidden = true;
   list.replaceChildren();
   for (const video of result.videos) {
     const row = rowTemplate.content.cloneNode(true);
@@ -123,8 +130,8 @@ function fillList(headElement, listElement, items, describe) {
 }
 
 function showResult(outcome) {
-  const { saved, no_captions, failed } = outcome;
-  resultLine.textContent = `Saved ${saved.length} / No captions ${no_captions.length} / Failed ${failed.length}`;
+  const { saved, no_captions, failed, stopped } = outcome;
+  resultLine.textContent = `${stopped ? "Stopped. " : ""}Saved ${saved.length} / No captions ${no_captions.length} / Failed ${failed.length}`;
   fillList(noCaptionsHead, noCaptionsList, no_captions, (video) => video.title);
   fillList(failedHead, failedList, failed, (video) => `${video.title} (${video.reason})`);
   resultBox.hidden = false;
@@ -140,23 +147,71 @@ folderButton.addEventListener("click", async () => {
   if (chosen) showFolder(chosen);
 });
 
+function setRunning(running) {
+  downloadButton.hidden = running;
+  stopButton.hidden = !running;
+  stopButton.disabled = false;
+  stopButton.textContent = "Stop";
+  findButton.disabled = running;
+  folderButton.disabled = running;
+}
+
+function showProgress(done, total) {
+  barFill.style.width = `${total ? (done / total) * 100 : 0}%`;
+  barCount.textContent = `${done} / ${total}`;
+  bar.setAttribute("aria-valuemax", total);
+  bar.setAttribute("aria-valuenow", done);
+}
+
+function addLog(text) {
+  const li = document.createElement("li");
+  li.textContent = text;
+  log.appendChild(li);
+  log.scrollTop = log.scrollHeight;
+}
+// it hangs off window because python calls it by name
+window.onProgress = ({ done, total, title, status, reason }) => {
+  const labels = { saved: "saved", no_captions: "no captions", failed: `failed (${reason})` };
+  showProgress(done, total);
+  addLog(`${labels[status]}: ${title}`);
+};
+
+// start_download returns before the work is finished so the final result has to arrive separately 
+window.onDone = (outcome) => {
+  setRunning(false);
+  if (outcome.ok) {
+    showResult(outcome);
+    addLog(outcome.stopped ? "stopped." : "done.");
+  } else {
+    statusLine.textContent = outcome.error;
+  }
+};
+
 downloadButton.addEventListener("click", async () => {
   statusLine.textContent = "";
-  downloadButton.disabled = true;
-  downloadButton.textContent = "Working...";
+  const ticked = tickedVideos();
+  setRunning(true);
+  resultBox.hidden = true;
+  log.replaceChildren();
+  showProgress(0, ticked.length);
+  runBox.hidden = ticked.length === 0 || !folder;
   try {
-    const outcome = await window.pywebview.api.start_download(tickedVideos(), folder);
-    if (outcome.ok) {
-      showResult(outcome);
-    } else {
-      statusLine.textContent = outcome.error;
+    const started = await window.pywebview.api.start_download(ticked, folder);
+    if (!started.ok) {
+      statusLine.textContent = started.error;
+      setRunning(false);
+      runBox.hidden = true;
     }
   } catch (error) {
     statusLine.textContent = "Could not reach the app. Try restarting it.";
-  } finally {
-    downloadButton.disabled = false;
-    downloadButton.textContent = "Download";
+    setRunning(false);
   }
+});
+
+stopButton.addEventListener("click", async () => {
+  stopButton.disabled = true;
+  stopButton.textContent = "Stopping...";
+  await window.pywebview.api.stop_download();
 });
 
 window.addEventListener("pywebviewready", async () => {

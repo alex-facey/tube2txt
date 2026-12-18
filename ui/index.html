@@ -88,6 +88,16 @@
 
       <ul class="list" id="list"></ul>
 
+      <section class="run" id="run" aria-label="Download progress" hidden>
+        <div class="progress">
+          <div class="bar" id="bar" role="progressbar" aria-valuemin="0">
+            <div class="bar-fill" id="bar-fill"></div>
+          </div>
+          <span class="bar-count" id="bar-count"></span>
+        </div>
+        <ul class="log" id="log" role="log"></ul>
+      </section>
+
       <section class="result" id="result" aria-label="Download result" hidden>
         <p class="result-line" id="result-line"></p>
         <p class="result-head" id="no-captions-head" hidden>No captions</p>
@@ -101,6 +111,7 @@
         <span class="folder" id="folder" title="">No folder chosen</span>
         <button class="btn" id="folder-btn" type="button">Choose</button>
         <button class="btn" id="download-btn" type="button">Download</button>
+        <button class="btn" id="stop-btn" type="button" hidden>Stop</button>
       </div>
     </section>
 
