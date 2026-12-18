@@ -1,3 +1,5 @@
+import threading
+
 from tube2txt.api import Api
 from tube2txt import api as api_module
 from tube2txt.core import fetcher, runner, settings
@@ -42,21 +44,73 @@ def test_download_needs_a_folder():
     assert result == {"ok": False, "error": "Choose a folder first."}
 
 
-def test_download_returns_the_runner_result(monkeypatch):
-    outcome = {"saved": [1], "no_captions": [], "failed": []}
-    monkeypatch.setattr(runner, "run", lambda videos, folder: outcome)
-    result = Api().start_download([{"id": "a", "title": "T"}], "C:/out")
-    assert result == {"ok": True, **outcome}
+class RecordingWindow:
+    def __init__(self):
+        self.scripts = []
+
+    def evaluate_js(self, script):
+        self.scripts.append(script)
+
+
+def start_and_wait(monkeypatch, fake_run):
+    window = RecordingWindow()
+    monkeypatch.setattr(api_module.webview, "windows", [window])
+    monkeypatch.setattr(runner, "run", fake_run)
+    api = Api()
+    started = api.start_download([{"id": "a", "title": "T"}], "C:/out")
+    api._thread.join(timeout=5)
+    return started, window.scripts
+
+
+def test_download_pushes_progress_then_the_result(monkeypatch):
+    def fake_run(videos, folder, on_progress, stop_event, delay):
+        on_progress({"done": 1})
+        return {"saved": [1]}
+
+    started, scripts = start_and_wait(monkeypatch, fake_run)
+    assert started == {"ok": True}
+    assert scripts == ['onProgress({"done": 1})', 'onDone({"ok": true, "saved": [1]})']
 
 
 def test_download_turns_a_folder_error_into_a_friendly_message(monkeypatch):
-    def cannot_write(videos, folder):
+    def cannot_write(videos, folder, **options):
         raise PermissionError("denied")
 
-    monkeypatch.setattr(runner, "run", cannot_write)
-    result = Api().start_download([{"id": "a", "title": "T"}], "C:/locked")
-    assert result["ok"] is False
-    assert "folder" in result["error"]
+    _, scripts = start_and_wait(monkeypatch, cannot_write)
+    assert '"ok": false' in scripts[-1]
+    assert "folder" in scripts[-1]
+
+
+def test_an_unexpected_error_still_tells_the_page_it_is_done(monkeypatch):
+    def boom(videos, folder, **options):
+        raise KeyError("x")
+
+    _, scripts = start_and_wait(monkeypatch, boom)
+    assert scripts[-1].startswith("onDone(")
+    assert "KeyError" in scripts[-1]
+
+
+def test_only_one_download_runs_at_a_time(monkeypatch):
+    release = threading.Event()
+
+    def slow_run(videos, folder, **options):
+        release.wait(timeout=5)
+        return {}
+
+    monkeypatch.setattr(api_module.webview, "windows", [RecordingWindow()])
+    monkeypatch.setattr(runner, "run", slow_run)
+    api = Api()
+    api.start_download([{"id": "a", "title": "T"}], "C:/out")
+    second = api.start_download([{"id": "a", "title": "T"}], "C:/out")
+    release.set()
+    api._thread.join(timeout=5)
+    assert second == {"ok": False, "error": "A download is already running."}
+
+
+def test_stop_download_sets_the_stop_flag():
+    api = Api()
+    api.stop_download()
+    assert api._stop.is_set()
 
 
 class FakeWindow:

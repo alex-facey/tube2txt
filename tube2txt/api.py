@@ -1,9 +1,20 @@
+import json
+import threading
+
 import webview
 
 from tube2txt.core import fetcher, runner, settings
 
 
+# the pause between videos, rapid requests through youtube api can get blocked
+DELAY_SECONDS = 1.0
+
+
 class Api:
+    def __init__(self):
+        self._thread = None
+        self._stop = threading.Event()
+
     def find_videos(self, link):
         link = (link or "").strip()
         if not link:
@@ -37,8 +48,35 @@ class Api:
             return {"ok": False, "error": "Tick at least one video."}
         if not folder:
             return {"ok": False, "error": "Choose a folder first."}
+        if self._thread and self._thread.is_alive():
+            return {"ok": False, "error": "A download is already running."}
+        # starts the download thread, the window stays usable while downloads are running and daemon=true lets it fully closee mid downloading
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._download, args=(videos, folder), daemon=True)
+        self._thread.start()
+        return {"ok": True}
+
+    # raises a flage because the download loop has to stop itself safely between videos
+    def stop_download(self):
+        self._stop.set()
+
+    def _download(self, videos, folder):
         try:
-            result = runner.run(videos, folder)
+            result = runner.run(
+                videos,
+                folder,
+                on_progress=lambda event: self._send("onProgress", event),
+                stop_event=self._stop,
+                delay=DELAY_SECONDS,
+            )
+            outcome = {"ok": True, **result}
         except OSError:
-            return {"ok": False, "error": "Could not write to that folder. Pick another one."}
-        return {"ok": True, **result}
+            outcome = {"ok": False, "error": "Could not write to that folder. Pick another one."}
+        except Exception as error:
+            outcome = {"ok": False, "error": f"The download stopped: {type(error).__name__}"}
+        self._send("onDone", outcome)
+
+    # this is hw python talks to the page 
+    # json.dump stops quotes ina  title from breaking the javascript
+    def _send(self, function, data):
+        webview.windows[0].evaluate_js(f"{function}({json.dumps(data)})")

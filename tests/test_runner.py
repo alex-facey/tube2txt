@@ -1,3 +1,5 @@
+import threading
+
 import pytest
 
 from tube2txt.core import runner, transcripts
@@ -65,3 +67,45 @@ def test_run_writes_no_file_for_videos_without_captions(tmp_path):
 def test_two_videos_with_the_same_title_do_not_overwrite_each_other(tmp_path):
     result = runner.run([video("a", "Same"), video("b", "Same")], tmp_path, get_transcript=fake_get)
     assert sorted(v["file"] for v in result["saved"]) == ["Same [b].txt", "Same.txt"]
+
+
+class RecordingStop(threading.Event):
+    def __init__(self):
+        super().__init__()
+        self.waits = []
+
+    def wait(self, timeout=None):
+        self.waits.append(timeout)
+        return self.is_set()
+
+
+def test_run_reports_progress_after_every_video(tmp_path):
+    events = []
+    videos = [video("ok", "A"), video("nocap", "B"), video("boom", "C")]
+    runner.run(videos, tmp_path, get_transcript=fake_get, on_progress=events.append)
+    assert [(e["done"], e["total"], e["title"], e["status"]) for e in events] == [
+        (1, 3, "A", "saved"),
+        (2, 3, "B", "no_captions"),
+        (3, 3, "C", "failed"),
+    ]
+    assert events[2]["reason"] == "RuntimeError"
+
+
+def test_run_waits_between_videos_but_not_before_the_first_or_after_the_last(tmp_path):
+    stop = RecordingStop()
+    videos = [video("a", "A"), video("b", "B"), video("c", "C")]
+    runner.run(videos, tmp_path, get_transcript=fake_get, stop_event=stop, delay=1.5)
+    assert stop.waits == [1.5, 1.5]
+
+
+def test_stop_ends_the_loop_after_the_current_video(tmp_path):
+    stop = threading.Event()
+    videos = [video("a", "A"), video("b", "B"), video("c", "C")]
+    result = runner.run(videos, tmp_path, get_transcript=fake_get, on_progress=lambda e: stop.set(), stop_event=stop)
+    assert [v["id"] for v in result["saved"]] == ["a"]
+    assert result["stopped"] is True
+
+
+def test_a_run_that_finishes_is_not_marked_stopped(tmp_path):
+    result = runner.run([video("a", "A")], tmp_path, get_transcript=fake_get)
+    assert result["stopped"] is False
