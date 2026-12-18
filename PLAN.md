@@ -36,12 +36,12 @@ It should look cool and custom, not like a default app with new colours. Startin
   - [x] `fetcher.py` and `api.py` find videos
   - [x] Checklist of videos in the page, all ticked
   - [x] Tests, doc, quiz
-- [ ] Step 2: Save transcripts (get the transcript of every ticked video and save each as .txt in a folder I pick; the app remembers my settings; videos with no captions are skipped and shown in a "no captions" list at the end)
-  - [ ] `transcripts.py` gets captions for one video
-  - [ ] `settings.py` saves and loads settings
-  - [ ] `runner.py` saves each ticked video as .txt
-  - [ ] Folder picker in the page
-  - [ ] "No captions" list at the end
+- [x] Step 2: Save transcripts (get the transcript of every ticked video and save each as .txt in a folder I pick; the app remembers my settings; videos with no captions are skipped and shown in a "no captions" list at the end)
+  - [x] `transcripts.py` gets captions for one video
+  - [x] `settings.py` saves and loads settings
+  - [x] `runner.py` saves each ticked video as .txt
+  - [x] Folder picker in the page
+  - [x] "No captions" list at the end
   - [x] Tests, doc, quiz
 - [ ] Step 3: Background work (downloads run on a separate thread so the window doesn't freeze, Python sends live updates to the page for the progress bar and log, Stop button, small delay between videos so YouTube doesn't block me)
   - [ ] Run downloads on a separate thread

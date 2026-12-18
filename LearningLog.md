@@ -1,2 +1,4 @@
 - the page talks to python through js_api=Api()
 - yotube returns a channel already split into tabs(videos, shorts, live)
+- html page cant open folder window or write files so python does 
+- APPDATA is a per user Windows folder for app data, outside the project
