@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "skills": {
+    "aesthetic-application": {
+      "source": "alexiseverage/aesthetic-frontend-skills",
+      "sourceType": "github",
+      "skillPath": "skills/aesthetic-application/SKILL.md",
+      "computedHash": "3d43b30ac5c3a491bbe03b7fb1f3152dcb8b6f3e1736b57dfe9fb8e72269d4df"
+    },
+    "aesthetic-audit": {
+      "source": "alexiseverage/aesthetic-frontend-skills",
+      "sourceType": "github",
+      "skillPath": "skills/aesthetic-audit/SKILL.md",
+      "computedHash": "e4c9c81095d1b239920d101b85ecace28fc8ca24a6086e12a5e879253e53ceb4"
+    },
+    "aesthetic-literacy": {
+      "source": "alexiseverage/aesthetic-frontend-skills",
+      "sourceType": "github",
+      "skillPath": "skills/aesthetic-literacy/SKILL.md",
+      "computedHash": "716408c3110f4347ea57ba53d182336cead74e5a3c437b7ae97bd6814572d78a"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "106acf230014cbb43ca34e6410371321b56ca742f9ee0442e8ec05bf02eb0384"
+    }
+  }
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tube2Txt</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- the icons here are defined once and then reused multiple times throughout the code easier instead of rewriting -->
+<svg class="sprites" aria-hidden="true" focusable="false">
+<symbol id="i-download" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM5 1h2v1h-2zM5 2h2v1h-2zM2 3h8v1h-8zM3 4h6v1h-6zM4 5h4v1h-4zM5 6h2v1h-2zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"/></symbol>
+<symbol id="i-watch" viewBox="0 0 12 12"><path d="M2 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h2v1h-2zM8 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h2v1h-2zM8 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1z"/></symbol>
+<symbol id="i-history" viewBox="0 0 12 12"><path d="M3 0h6v1h-6zM2 1h2v1h-2zM8 1h2v1h-2zM1 2h2v1h-2zM9 2h2v1h-2zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h5v1h-5zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h2v1h-2zM10 8h2v1h-2zM1 9h2v1h-2zM9 9h2v1h-2zM2 10h2v1h-2zM8 10h2v1h-2zM3 11h6v1h-6z"/></symbol>
+<symbol id="i-settings" viewBox="0 0 12 12"><path d="M2 0h4v1h-4zM0 1h12v1h-12zM2 2h4v1h-4zM7 4h4v1h-4zM0 5h12v1h-12zM7 6h4v1h-4zM3 8h4v1h-4zM0 9h12v1h-12zM3 10h4v1h-4z"/></symbol>
+<symbol id="i-check" viewBox="0 0 8 6"><path d="M6 0h2v1h-2zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"/></symbol>
+<symbol id="i-pointer" viewBox="0 0 4 7"><path d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z"/></symbol>
+<symbol id="i-logo" viewBox="0 0 16 14"><path d="M0 0h2v1h-2zM0 1h2v1h-2zM0 2h4v1h-4zM9 2h7v1h-7zM0 3h4v1h-4zM9 3h7v1h-7zM0 4h6v1h-6zM0 5h6v1h-6zM0 6h8v1h-8zM9 6h5v1h-5zM15 6h1v1h-1zM0 7h8v1h-8zM9 7h4v1h-4zM14 7h1v1h-1zM0 8h6v1h-6zM0 9h6v1h-6zM0 10h4v1h-4zM9 10h3v1h-3zM13 10h1v1h-1zM0 11h4v1h-4zM9 11h2v1h-2zM12 11h1v1h-1zM0 12h2v1h-2zM0 13h2v1h-2z"/></symbol>
+</svg>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+      <span class="wordmark">Tube2Txt</span>
+    </div>
+
+    <nav class="nav" aria-label="Pages">
+      <a href="#" aria-current="page">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <span class="label">Download</span>
+        <svg class="pointer" aria-hidden="true"><use href="#i-pointer"/></svg>
+      </a>
+      <a href="#">
+        <svg class="icon" aria-hidden="true"><use href="#i-watch"/></svg>
+        <span class="label">Watchlist</span>
+      </a>
+      <a href="#">
+        <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>
+        <span class="label">History</span>
+      </a>
+      <a href="#">
+        <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+        <span class="label">Settings</span>
+      </a>
+    </nav>
+
+    <p class="version">v0.1</p>
+
+    <div class="fade" aria-hidden="true"><span></span><span></span><span></span></div>
+  </aside>
+
+  <main class="main">
+    <header class="head">
+      <h1>Download</h1>
+      <p>Video, playlist or channel link.</p>
+    </header>
+
+    <form class="find" id="find-form">
+      <div class="field">
+        <span class="prompt" aria-hidden="true">&gt;</span>
+        <input type="text" id="link" name="link"
+               placeholder="youtube.com/@name" aria-label="YouTube link"
+               spellcheck="false" autocomplete="off" autofocus>
+      </div>
+      <button class="btn" id="find-btn" type="submit">Find videos</button>
+    </form>
+
+    <p class="status" id="status" role="status"></p>
+
+    <section class="panel" id="panel" aria-label="Videos found" hidden>
+      <div class="summary">
+        <span class="kind" id="kind"></span>
+        <span class="name" id="name"></span>
+        <span class="count" id="count"></span>
+      </div>
+
+      <div class="toolbar">
+        <label class="check">
+          <input type="checkbox" id="select-all" checked>
+          <span class="box" id="select-box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <span>Select all</span>
+        </label>
+        <span class="tally" id="tally"></span>
+      </div>
+
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <!-- because theres a undefined amount of rows until the link is pasted in and the number of videos are counted. The template is copied once per video-->
+    <template id="row-template">
+      <li><label class="row">
+        <input type="checkbox" checked>
+        <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="thumb" aria-hidden="true"></span>
+        <span class="title"></span><span class="meta"></span>
+        <span class="len"></span>
+      </label></li>
+    </template>
+  </main>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
