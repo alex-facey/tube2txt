@@ -63,7 +63,7 @@ def start_and_wait(monkeypatch, fake_run):
 
 
 def test_download_pushes_progress_then_the_result(monkeypatch):
-    def fake_run(videos, folder, on_progress, stop_event, delay):
+    def fake_run(videos, folder, on_progress, stop_event, delay, options):
         on_progress({"done": 1})
         return {"saved": [1]}
 
@@ -136,3 +136,16 @@ def test_pick_folder_cancelled_changes_nothing(monkeypatch):
     monkeypatch.setattr(settings, "save", lambda data: saved.append(data))
     assert Api().pick_folder() is None
     assert saved == []
+
+
+def test_preview_name_shows_the_file_for_the_chosen_options():
+    options = {"format": "ai", "template": "{channel}/{title}"}
+    assert Api().preview_name(options, {"title": "T", "channel": "C"}) == "C/T.md"
+
+
+def test_save_options_keeps_the_folder(monkeypatch):
+    saved = []
+    monkeypatch.setattr(settings, "load", lambda: {"folder": "C:/out"})
+    monkeypatch.setattr(settings, "save", saved.append)
+    Api().save_options({"format": "vtt", "template": "{title}", "header": True})
+    assert saved == [{"folder": "C:/out", "format": "vtt", "template": "{title}", "header": True}]

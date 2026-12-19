@@ -5,3 +5,6 @@
 - rapid api requests can you get you blocked
 - daemon=True lets app close mid download
 - seperate thread keeps window usable while downloading, instead of freezing 
+- stt and vtt are subtitle files
+- a token is about 4 characters of english
+- titles are cleaned because windows forbids some characters

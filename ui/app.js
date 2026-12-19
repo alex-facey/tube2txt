@@ -26,6 +26,12 @@ const bar = document.getElementById("bar");
 const barFill = document.getElementById("bar-fill");
 const barCount = document.getElementById("bar-count");
 const log = document.getElementById("log");
+const progressRow = document.getElementById("progress");
+const optionsBox = document.getElementById("options");
+const formats = document.getElementById("formats");
+const headerBox = document.getElementById("header");
+const templateInput = document.getElementById("template");
+const preview = document.getElementById("preview");
 
 let videos = [];
 let folder = "";
@@ -80,6 +86,7 @@ function renderVideos(result) {
   list.offsetHeight; //reading it forces the browser to restart the reveal animation so the list animates again on every search
   list.style.animation = "";
   updateTally();
+  updatePreview();
 }
 
 function setBusy(busy) {
@@ -111,7 +118,50 @@ selectAll.addEventListener("change", () => {
   updateTally();
 });
 
-list.addEventListener("change", updateTally);
+list.addEventListener("change", () => {
+  updateTally();
+  updatePreview();
+});
+
+function currentOptions() {
+  return {
+    format: formats.querySelector("input:checked").value,
+    template: templateInput.value,
+    header: headerBox.checked,
+  };
+}
+
+function syncHeader() {
+  const { format } = currentOptions();
+  headerBox.disabled = format === "srt" || format === "ai";
+}
+
+// it asks python for the name, so the preview follows the same rules as the real file
+async function updatePreview() {
+  const video = tickedVideos()[0] || videos[0];
+  if (!video) return;
+  preview.textContent = await window.pywebview.api.preview_name(currentOptions(), video);
+  preview.title = preview.textContent;
+}
+
+function showOptions(saved) {
+  const choice = formats.querySelector(`input[value="${saved.format}"]`);
+  if (choice) choice.checked = true;
+  templateInput.value = saved.template || "{title}";
+  headerBox.checked = saved.header === true;
+  syncHeader();
+}
+
+optionsBox.addEventListener("change", () => {
+  syncHeader();
+  updatePreview();
+  window.pywebview.api.save_options(currentOptions());
+});
+
+templateInput.addEventListener("input", updatePreview);
+templateInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") templateInput.blur();
+});
 
 function showFolder(path) {
   folder = path || "";
@@ -139,7 +189,7 @@ function showResult(outcome) {
 
 function tickedVideos() {
   const ids = new Set([...rowBoxes()].filter((box) => box.checked).map((box) => box.dataset.id));
-  return videos.filter((video) => ids.has(video.id)).map(({ id, title }) => ({ id, title }));
+  return videos.filter((video) => ids.has(video.id));
 }
 
 folderButton.addEventListener("click", async () => {
@@ -154,6 +204,8 @@ function setRunning(running) {
   stopButton.textContent = "Stop";
   findButton.disabled = running;
   folderButton.disabled = running;
+  optionsBox.hidden = running;
+  progressRow.hidden = !running;
 }
 
 function showProgress(done, total) {
@@ -170,10 +222,15 @@ function addLog(text) {
   log.scrollTop = log.scrollHeight;
 }
 // it hangs off window because python calls it by name
-window.onProgress = ({ done, total, title, status, reason }) => {
+window.onProgress = ({ done, total, title, status, reason, tokens }) => {
   const labels = { saved: "saved", no_captions: "no captions", failed: `failed (${reason})` };
+  let line = `${labels[status]}: ${title}`;
+  if (status === "saved") {
+    line += ` (~${tokens.toLocaleString("en-US")} tokens)`;
+    if (reason) line += ` [${reason}]`;
+  }
   showProgress(done, total);
-  addLog(`${labels[status]}: ${title}`);
+  addLog(line);
 };
 
 // start_download returns before the work is finished so the final result has to arrive separately 
@@ -196,7 +253,7 @@ downloadButton.addEventListener("click", async () => {
   showProgress(0, ticked.length);
   runBox.hidden = ticked.length === 0 || !folder;
   try {
-    const started = await window.pywebview.api.start_download(ticked, folder);
+    const started = await window.pywebview.api.start_download(ticked, folder, currentOptions());
     if (!started.ok) {
       statusLine.textContent = started.error;
       setRunning(false);
@@ -217,4 +274,5 @@ stopButton.addEventListener("click", async () => {
 window.addEventListener("pywebviewready", async () => {
   const saved = await window.pywebview.api.get_settings();
   showFolder(saved.folder);
+  showOptions(saved);
 });

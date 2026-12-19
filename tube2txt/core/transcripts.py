@@ -7,10 +7,6 @@ class NoCaptions(Exception):
     pass
 
 
-def to_text(snippets):
-    lines = [snippet["text"].replace("\n", " ").strip() for snippet in snippets]
-    return "\n".join(line for line in lines if line)
-
 # these are the two that tell us that captions/the transcript wil be unaavailable
 def get_transcript(video_id):
     try:

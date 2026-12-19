@@ -3,7 +3,7 @@ import threading
 
 import webview
 
-from tube2txt.core import fetcher, runner, settings
+from tube2txt.core import fetcher, formats, naming, runner, settings
 
 
 # the pause between videos, rapid requests through youtube api can get blocked
@@ -43,7 +43,14 @@ class Api:
         settings.save({**settings.load(), "folder": folder})
         return folder
 
-    def start_download(self, videos, folder):
+    def save_options(self, options):
+        settings.save({**settings.load(), **settings.clean_options(options)})
+
+    def preview_name(self, options, video):
+        options = settings.clean_options(options)
+        return naming.preview(options["template"], video or {}, formats.EXTENSIONS[options["format"]])
+
+    def start_download(self, videos, folder, options=None):
         if not videos:
             return {"ok": False, "error": "Tick at least one video."}
         if not folder:
@@ -52,7 +59,7 @@ class Api:
             return {"ok": False, "error": "A download is already running."}
         # starts the download thread, the window stays usable while downloads are running and daemon=true lets it fully closee mid downloading
         self._stop.clear()
-        self._thread = threading.Thread(target=self._download, args=(videos, folder), daemon=True)
+        self._thread = threading.Thread(target=self._download, args=(videos, folder, settings.clean_options(options)), daemon=True)
         self._thread.start()
         return {"ok": True}
 
@@ -60,7 +67,7 @@ class Api:
     def stop_download(self):
         self._stop.set()
 
-    def _download(self, videos, folder):
+    def _download(self, videos, folder, options):
         try:
             result = runner.run(
                 videos,
@@ -68,6 +75,7 @@ class Api:
                 on_progress=lambda event: self._send("onProgress", event),
                 stop_event=self._stop,
                 delay=DELAY_SECONDS,
+                options=options,
             )
             outcome = {"ok": True, **result}
         except OSError:
