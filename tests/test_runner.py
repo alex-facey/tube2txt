@@ -5,28 +5,6 @@ import pytest
 from tube2txt.core import runner, transcripts
 
 
-def test_safe_name_removes_characters_windows_forbids():
-    assert runner.safe_name('What is A/B testing? "Part 1": <fast>') == "What is AB testing Part 1 fast"
-
-
-def test_safe_name_trims_spaces_and_dots():
-    assert runner.safe_name("  Hello.  ") == "Hello"
-
-
-def test_safe_name_never_returns_empty_or_reserved():
-    assert runner.safe_name("???") == "video"
-    assert runner.safe_name("CON") == "video CON"
-
-
-def test_safe_name_limits_length():
-    assert len(runner.safe_name("a" * 500)) <= 120
-
-
-def test_free_path_adds_the_id_when_the_name_is_taken(tmp_path):
-    (tmp_path / "Title.txt").write_text("old", encoding="utf-8")
-    assert runner.free_path(tmp_path, "Title", "abc").name == "Title [abc].txt"
-
-
 def video(video_id, title):
     return {"id": video_id, "title": title}
 
@@ -109,3 +87,43 @@ def test_stop_ends_the_loop_after_the_current_video(tmp_path):
 def test_a_run_that_finishes_is_not_marked_stopped(tmp_path):
     result = runner.run([video("a", "A")], tmp_path, get_transcript=fake_get)
     assert result["stopped"] is False
+
+
+def test_run_uses_the_chosen_format_and_name_template(tmp_path):
+    options = {"format": "srt", "template": "Subs/{title}"}
+    result = runner.run([video("ok", "A")], tmp_path, get_transcript=fake_get, options=options)
+    assert result["saved"][0]["file"] == "Subs/A.srt"
+    assert (tmp_path / "Subs" / "A.srt").read_text(encoding="utf-8").startswith("1\n00:00:00,000")
+
+
+def test_run_looks_up_details_only_when_they_are_needed(tmp_path):
+    asked = []
+    runner.run([video("ok", "A")], tmp_path, get_transcript=fake_get, get_details=asked.append)
+    assert asked == []
+
+
+def test_run_puts_the_looked_up_date_in_the_file_name(tmp_path):
+    result = runner.run(
+        [video("ok", "A")], tmp_path, get_transcript=fake_get,
+        options={"template": "{date} {title}"},
+        get_details=lambda video_id: {"date": "20050424", "channel": None},
+    )
+    assert result["saved"][0]["file"] == "2005-04-24 A.txt"
+
+
+def test_run_still_saves_when_the_details_lookup_fails(tmp_path):
+    def broken(video_id):
+        raise RuntimeError("offline")
+
+    events = []
+    result = runner.run(
+        [video("ok", "A")], tmp_path, get_transcript=fake_get,
+        options={"format": "ai"}, get_details=broken, on_progress=events.append,
+    )
+    assert len(result["saved"]) == 1
+    assert events[0]["reason"] == "no date or channel"
+
+
+def test_run_counts_the_tokens_of_each_file(tmp_path):
+    result = runner.run([video("ok", "A")], tmp_path, get_transcript=fake_get)
+    assert result["saved"][0]["tokens"] == 3

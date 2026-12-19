@@ -49,31 +49,31 @@ It should look cool and custom, not like a default app with new colours. Startin
   - [x] Stop button
   - [x] Delay between videos
   - [x] Tests, doc, quiz
-- [ ] Step 4: Output options (file types txt, md, srt, vtt, json, plus an "AI-ready" markdown format: a heading per video with title, channel, date and link, then the clean text, with a hover tooltip on it explaining what it adds and why it helps AI; name templates with a live preview, default is just the video title `{title}`; metadata header; a token counter showing roughly how many tokens each file is)
-  - [ ] `formats.py` for txt, md, srt, vtt, json
-  - [ ] AI-ready markdown format with tooltip
-  - [ ] `naming.py` templates with live preview
-  - [ ] Metadata header option
-  - [ ] `tokens.py` token counter per file
+- [x] Step 4: Output options (file types txt, md, srt, vtt, json, plus an "AI-ready" markdown format: a heading per video with title, channel, date and link, then the clean text, with a hover tooltip on it explaining what it adds and why it helps AI; name templates with a live preview, default is just the video title `{title}`; metadata header; a token counter showing roughly how many tokens each file is)
+  - [x] `formats.py` for txt, md, srt, vtt, json
+  - [x] AI-ready markdown format with tooltip
+  - [x] `naming.py` templates with live preview
+  - [x] Metadata header option
+  - [x] `tokens.py` token counter per file
   - [x] Tests, doc, quiz
 - [ ] Step 5: Clean mode, merge mode and copy (merge is txt, md, AI-ready and json only; the token counter shows the total for the merged file; a "Copy all" button copies every transcript from the last download as one block, merged or not, ready to paste into Claude)
   - [ ] `cleaner.py` clean mode
   - [ ] Merge mode (txt, md, AI-ready, json)
   - [ ] Total token count for the merged file
   - [ ] "Copy all" button
-  - [x] Tests, doc, quiz
+  - [ ] Tests, doc, quiz
 - [ ] Step 6: Filters and skip already-downloaded (date range, min/max length, skip Shorts and livestreams; a saved list of video IDs plus a button to clear it)
   - [ ] `filters.py` date range and min/max length
   - [ ] Skip Shorts and livestreams
   - [ ] `history.py` saves video IDs and skips them
   - [ ] Clear history button
-  - [x] Tests, doc, quiz
+  - [ ] Tests, doc, quiz
 - [ ] Step 7: Watch a channel (a watchlist of channels; new uploads are checked and downloaded every time I open the app, plus an optional "check daily" toggle that the app sets up in Windows Task Scheduler for me, which runs a short check once a day and then closes, so nothing stays running in the background)
   - [ ] `watcher.py` and the Watchlist page
   - [ ] Check for new uploads when the app opens
   - [ ] `cli.py` daily check
   - [ ] "Check daily" toggle sets up Windows Task Scheduler
-  - [x] Tests, doc, quiz
+  - [ ] Tests, doc, quiz
 - [ ] Step 8: Polish and release (custom pixel touches: block-style progress bar, hover and click effects, blinking cursor, pixel logo, small animations; then .exe with PyInstaller, README screenshot or GIF, GitHub release)
   - [ ] Block progress bar, hover and click effects
   - [ ] Blinking cursor, pixel logo, small animations

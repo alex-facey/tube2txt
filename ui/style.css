@@ -191,6 +191,7 @@ svg {
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  overflow-y: auto;
   padding: 24px 48px 20px 72px;
   isolation: isolate;
 }
@@ -335,9 +336,10 @@ svg {
 .panel {
   position: relative;
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
+  flex-basis: 0;
   flex-direction: column;
-  min-height: 0;
+  min-height: min-content;
   margin: 8px 12px 12px var(--u);
   background: var(--paper);
 }
@@ -451,8 +453,8 @@ input:checked + .box .tick {
 }
 
 .list {
-  flex: 1;
-  min-height: 0;
+  flex: 1 1 0;
+  min-height: 96px;
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -539,8 +541,162 @@ li:nth-child(5n) .thumb {
   text-decoration-thickness: var(--u);
 }
 
-.run {
+.options {
   flex: none;
+  margin: 0;
+  padding: 6px 20px 8px;
+  border: 0;
+  border-top: var(--u) solid var(--ink);
+  font-size: 26px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.option-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 36px;
+}
+
+.option-label {
+  width: 60px;
+  font-family: var(--pixel);
+  font-size: 14px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  border: var(--u) solid var(--ink);
+}
+
+.choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.choice + .choice {
+  border-left: var(--u) solid var(--ink);
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice span {
+  display: block;
+  padding: 0 8px 2px;
+}
+
+.choice:hover span {
+  background-image: var(--d25);
+  background-size: 4px 4px;
+}
+
+.choice input:checked + span {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.choice input:focus-visible + span {
+  outline: var(--u) dashed currentColor;
+  outline-offset: calc(var(--u) * -2);
+}
+
+.info {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--pixel);
+  font-size: 12px;
+  cursor: help;
+}
+
+.info:focus-visible {
+  outline-color: var(--ink);
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 5;
+  display: none;
+  width: 320px;
+  padding: 8px 12px;
+  transform: translateX(-50%);
+  border: var(--u) solid var(--paper);
+  outline: var(--u) solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--body);
+  font-size: 22px;
+}
+
+.info:hover .tip,
+.info:focus .tip {
+  display: block;
+}
+
+.option-row .check {
+  margin-left: auto;
+  font-size: 26px;
+}
+
+.check input:disabled ~ span {
+  opacity: 0.35;
+}
+
+.check:has(input:disabled) {
+  cursor: default;
+}
+
+.template {
+  flex: 0 1 270px;
+  min-width: 0;
+  padding: 2px 8px;
+  border: var(--u) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 26px;
+  caret-shape: block;
+}
+
+.preview {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview:not(:empty)::before {
+  content: "> ";
+}
+
+.run {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 96px;
 }
 
 .progress {
@@ -569,7 +725,8 @@ li:nth-child(5n) .thumb {
 }
 
 .log {
-  height: 104px;
+  flex: 0 1 104px;
+  min-height: 40px;
   margin: 0;
   padding: 6px 20px;
   overflow-y: auto;
@@ -584,7 +741,8 @@ li:nth-child(5n) .thumb {
 }
 
 .result {
-  flex: none;
+  flex: 0 1 auto;
+  min-height: 44px;
   max-height: 22%;
   padding: 8px 20px;
   overflow-y: auto;

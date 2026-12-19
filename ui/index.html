@@ -88,8 +88,35 @@
 
       <ul class="list" id="list"></ul>
 
+      <fieldset class="options" id="options">
+        <legend class="sr-only">Output options</legend>
+        <div class="option-row">
+          <span class="option-label">Type</span>
+          <div class="choices" id="formats" role="radiogroup" aria-label="File type">
+            <label class="choice"><input type="radio" name="format" value="txt" checked><span>txt</span></label>
+            <label class="choice"><input type="radio" name="format" value="md"><span>md</span></label>
+            <label class="choice"><input type="radio" name="format" value="ai"><span>AI ready</span></label>
+            <label class="choice"><input type="radio" name="format" value="srt"><span>srt</span></label>
+            <label class="choice"><input type="radio" name="format" value="vtt"><span>vtt</span></label>
+            <label class="choice"><input type="radio" name="format" value="json"><span>json</span></label>
+          </div>
+          <span class="info" tabindex="0" aria-describedby="tip-ai">i<span class="tip" id="tip-ai" role="tooltip">AI ready: Markdown with the title, channel, date and link, then the text as flowing lines. An AI can tell which video it is reading, and spends fewer tokens on line breaks.</span></span>
+          <label class="check">
+            <input type="checkbox" id="header">
+            <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <span>Details at top</span>
+          </label>
+        </div>
+        <div class="option-row">
+          <label class="option-label" for="template">Name</label>
+          <input class="template" type="text" id="template" value="{title}" spellcheck="false" autocomplete="off">
+          <span class="info" tabindex="0" aria-describedby="tip-name">i<span class="tip" id="tip-name" role="tooltip">Use {title}, {channel}, {date} or {id}. A / makes a folder, like {channel}/{date} - {title}</span></span>
+          <span class="preview" id="preview"></span>
+        </div>
+      </fieldset>
+
       <section class="run" id="run" aria-label="Download progress" hidden>
-        <div class="progress">
+        <div class="progress" id="progress">
           <div class="bar" id="bar" role="progressbar" aria-valuemin="0">
             <div class="bar-fill" id="bar-fill"></div>
           </div>

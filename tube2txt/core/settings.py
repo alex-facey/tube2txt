@@ -2,7 +2,9 @@ import json
 import os
 from pathlib import Path
 
-DEFAULTS = {"folder": ""}
+from tube2txt.core import formats, naming
+
+DEFAULTS = {"folder": "", "format": "txt", "template": naming.DEFAULT_TEMPLATE, "header": False}
 
 # Save settings in APPDATA because it is outside the project folder so they survive if app is updated or replaced
 def default_path():
@@ -20,6 +22,17 @@ def load(path=None):
     if not isinstance(saved, dict):
         return dict(DEFAULTS)
     return {**DEFAULTS, **saved}
+
+# a bad value falls back to the default instead of crashing
+def clean_options(options):
+    options = options or {}
+    kind = options.get("format")
+    template = str(options.get("template") or "").strip()
+    return {
+        "format": kind if kind in formats.EXTENSIONS else DEFAULTS["format"],
+        "template": template or DEFAULTS["template"],
+        "header": options.get("header") is True,
+    }
 
 
 def save(settings, path=None):

@@ -25,15 +25,6 @@ def fake_api(result=None, error=None):
     return FakeApi
 
 
-def test_to_text_puts_one_snippet_per_line():
-    assert transcripts.to_text([snippet("hello"), snippet("world")]) == "hello\nworld"
-
-
-def test_to_text_joins_broken_lines_and_drops_empty_ones():
-    snippets = [snippet("a\nsplit line"), snippet("  "), snippet(" end ")]
-    assert transcripts.to_text(snippets) == "a split line\nend"
-
-
 def test_get_transcript_turns_snippets_into_plain_dicts(monkeypatch):
     monkeypatch.setattr(transcripts, "YouTubeTranscriptApi", fake_api(result=[FakeSnippet("hi")]))
     assert transcripts.get_transcript("abc") == [{"text": "hi", "start": 1.5, "duration": 2.0}]

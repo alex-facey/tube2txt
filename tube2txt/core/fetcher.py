@@ -38,8 +38,19 @@ def unique(videos):
             result.append(video)
     return result
 
+# the wuick video list has no upload dates, so one video has to be asked baout separately
+def fetch_details(video_id):
+    options = {"quiet": True, "no_warnings": True, "skip_download": True}
+    with yt_dlp.YoutubeDL(options) as ydl:
+        info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False, process=False)
+    return {
+        "date": info.get("upload_date"),
+        "channel": info.get("channel") or info.get("uploader"),
+        "duration": info.get("duration"),
+    }
 
-# extractflat lists the videos without opening each one. 
+
+# extractflat lists the videos without opening each one.
 # has_tabs means: "an entry has its own list of videos"
 def fetch_videos(link):
     options = {
@@ -58,6 +69,8 @@ def fetch_videos(link):
         videos = unique(flatten(entries))
         name = info.get("channel") if has_tabs else info.get("title")
         name = name or info.get("title") or "Videos"
+        if has_tabs:
+            videos = [{**video, "channel": video["channel"] or name} for video in videos]
     else:
         kind = "Video"
         videos = [to_video(info)]
