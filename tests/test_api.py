@@ -63,7 +63,7 @@ def start_and_wait(monkeypatch, fake_run):
 
 
 def test_download_pushes_progress_then_the_result(monkeypatch):
-    def fake_run(videos, folder, on_progress, stop_event, delay, options):
+    def fake_run(videos, folder, on_progress, stop_event, delay, options, name):
         on_progress({"done": 1})
         return {"saved": [1]}
 
@@ -148,4 +148,20 @@ def test_save_options_keeps_the_folder(monkeypatch):
     monkeypatch.setattr(settings, "load", lambda: {"folder": "C:/out"})
     monkeypatch.setattr(settings, "save", saved.append)
     Api().save_options({"format": "vtt", "template": "{title}", "header": True})
-    assert saved == [{"folder": "C:/out", "format": "vtt", "template": "{title}", "header": True}]
+    assert saved == [{"folder": "C:/out", "format": "vtt", "template": "{title}", "header": True, "clean": False, "merge": False}]
+
+
+def test_preview_name_of_a_merged_file_uses_the_playlist_name():
+    options = {"format": "md", "merge": True}
+    assert Api().preview_name(options, {"title": "T"}, "My: list") == "My list.md"
+
+
+def test_the_transcripts_stay_in_python_until_the_page_asks(monkeypatch):
+    window = RecordingWindow()
+    monkeypatch.setattr(api_module.webview, "windows", [window])
+    monkeypatch.setattr(runner, "run", lambda videos, folder, **options: {"saved": [1], "combined": "all the text"})
+    api = Api()
+    api.start_download([{"id": "a", "title": "T"}], "C:/out")
+    api._thread.join(timeout=5)
+    assert api.get_transcripts() == "all the text"
+    assert "all the text" not in window.scripts[-1]

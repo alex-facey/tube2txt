@@ -58,3 +58,15 @@ def test_json_keeps_the_timings():
     data = json.loads(formats.render("json", SNIPPETS, VIDEO, header=True))
     assert data["title"] == "Zoo"
     assert data["segments"][0]["start"] == 1.2
+
+
+def test_clean_json_has_no_timestamps():
+    data = json.loads(formats.render("json", [snippet("hi")], VIDEO, clean=True))
+    assert data["segments"] == [{"text": "hi"}]
+
+
+def test_merged_json_is_one_valid_document():
+    blocks = [formats.render("json", [snippet("hi")], VIDEO, labelled=True)] * 2
+    data = json.loads(formats.merge("json", blocks, "L"))
+    assert data["name"] == "L"
+    assert [video["title"] for video in data["videos"]] == ["Zoo", "Zoo"]

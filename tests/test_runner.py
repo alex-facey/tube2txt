@@ -127,3 +127,47 @@ def test_run_still_saves_when_the_details_lookup_fails(tmp_path):
 def test_run_counts_the_tokens_of_each_file(tmp_path):
     result = runner.run([video("ok", "A")], tmp_path, get_transcript=fake_get)
     assert result["saved"][0]["tokens"] == 3
+
+
+def test_merge_writes_one_file_with_every_title(tmp_path):
+    videos = [video("a", "First"), video("b", "Second")]
+    result = runner.run(videos, tmp_path, get_transcript=fake_get, options={"merge": True}, name="My list")
+    assert [p.name for p in tmp_path.iterdir()] == ["My list.txt"]
+    assert (tmp_path / "My list.txt").read_text(encoding="utf-8") == "First\n\ntext of a\n\n\nSecond\n\ntext of b"
+    assert result["merged"]["file"] == "My list.txt"
+    assert result["merged"]["tokens"] > result["saved"][0]["tokens"]
+
+
+def test_merge_is_ignored_for_subtitle_formats(tmp_path):
+    result = runner.run([video("a", "A")], tmp_path, get_transcript=fake_get, options={"format": "srt", "merge": True})
+    assert result["merged"] is None
+    assert (tmp_path / "A.srt").exists()
+
+
+def test_stopping_a_merge_still_writes_what_was_collected(tmp_path):
+    stop = threading.Event()
+    runner.run(
+        [video("a", "A"), video("b", "B")], tmp_path, get_transcript=fake_get,
+        options={"merge": True}, stop_event=stop, on_progress=lambda e: stop.set(), name="L",
+    )
+    assert (tmp_path / "L.txt").read_text(encoding="utf-8") == "A\n\ntext of a"
+
+
+def test_nothing_saved_means_no_merged_file(tmp_path):
+    result = runner.run([video("nocap", "S")], tmp_path, get_transcript=fake_get, options={"merge": True})
+    assert result["merged"] is None
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_separate_files_can_still_be_copied_as_one_block(tmp_path):
+    result = runner.run([video("a", "A"), video("b", "B")], tmp_path, get_transcript=fake_get)
+    assert result["combined"] == "A\n\ntext of a\n\n\nB\n\ntext of b"
+    assert (tmp_path / "A.txt").read_text(encoding="utf-8") == "text of a"
+
+
+def test_clean_mode_is_applied_to_the_file(tmp_path):
+    def noisy(video_id):
+        return [{"text": text, "start": 0, "duration": 1} for text in ["[Music]", "hi", "hi"]]
+
+    runner.run([video("a", "A")], tmp_path, get_transcript=noisy, options={"clean": True})
+    assert (tmp_path / "A.txt").read_text(encoding="utf-8") == "hi\nhi"

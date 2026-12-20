@@ -1,7 +1,7 @@
 import threading
 from pathlib import Path
 
-from tube2txt.core import fetcher, formats, naming, tokens, transcripts
+from tube2txt.core import cleaner, fetcher, formats, naming, tokens, transcripts
 
 # the extra lookup is slow so it only happens when the chosen options use it
 def needs_details(kind, template, header):
@@ -11,13 +11,19 @@ def needs_details(kind, template, header):
 
 
 # main loop that saves each ticked video
-def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=None, stop_event=None, delay=0, options=None, get_details=fetcher.fetch_details):
+def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=None, stop_event=None, delay=0, options=None, get_details=fetcher.fetch_details, name=None):
     stop_event = stop_event or threading.Event()
     options = options or {}
     kind = options.get("format") or "txt"
     template = options.get("template") or naming.DEFAULT_TEMPLATE
     header = bool(options.get("header"))
     extension = formats.EXTENSIONS[kind]
+    clean = bool(options.get("clean"))
+    merge = bool(options.get("merge")) and kind in formats.MERGE_FORMATS
+    # one combined file cant use a per video name template
+    if merge: 
+        template = naming.DEFAULT_TEMPLATE
+    blocks = []
 
     # the runner calles whatever function its given so it needs no window and can be tested alone
     def report(video, status, reason=None, count=None):
@@ -55,7 +61,16 @@ def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=N
                 video = {**video, **{key: value for key, value in found.items() if value}}
             except Exception:
                 note = "no date or channel"
-        content = formats.render(kind, snippets, video, header)
+        if clean:
+            snippets = cleaner.clean(snippets)
+        block = formats.render(kind, snippets, video, header, clean, labelled=True)
+        blocks.append(block)
+        if merge:
+            count = tokens.estimate(block)
+            saved.append({**video, "tokens": count})
+            report(video, "added", note, count)
+            continue
+        content = formats.render(kind, snippets, video, header, clean)
         path = naming.free_path(folder, naming.fill(template, video), extension, video["id"])
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
@@ -63,4 +78,14 @@ def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=N
         saved.append({**video, "file": path.relative_to(folder).as_posix(), "tokens": count})
         report(video, "saved", note, count)
     stopped = len(saved) + len(no_captions) + len(failed) < len(videos)
-    return {"saved": saved, "no_captions": no_captions, "failed": failed, "stopped": stopped}
+    # its built even without merge mode so "Copy all" always works
+    combined = formats.merge(kind, blocks, name) if blocks else ""
+    merged = None
+    if merge and blocks:
+        path = naming.free_path(folder, [naming.merged_name(name)], extension, saved[0]["id"])
+        path.write_text(combined, encoding="utf-8")
+        merged = {"file": path.name, "tokens": tokens.estimate(combined)}
+    return {
+        "saved": saved, "no_captions": no_captions, "failed": failed, "stopped": stopped,
+        "merged": merged, "combined": combined,
+    }

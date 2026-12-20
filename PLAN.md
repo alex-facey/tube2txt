@@ -56,12 +56,12 @@ It should look cool and custom, not like a default app with new colours. Startin
   - [x] Metadata header option
   - [x] `tokens.py` token counter per file
   - [x] Tests, doc, quiz
-- [ ] Step 5: Clean mode, merge mode and copy (merge is txt, md, AI-ready and json only; the token counter shows the total for the merged file; a "Copy all" button copies every transcript from the last download as one block, merged or not, ready to paste into Claude)
-  - [ ] `cleaner.py` clean mode
-  - [ ] Merge mode (txt, md, AI-ready, json)
-  - [ ] Total token count for the merged file
-  - [ ] "Copy all" button
-  - [ ] Tests, doc, quiz
+- [x] Step 5: Clean mode, merge mode and copy (merge is txt, md, AI-ready and json only; the token counter shows the total for the merged file; a "Copy all" button copies every transcript from the last download as one block, merged or not, ready to paste into Claude)
+  - [x] `cleaner.py` clean mode
+  - [x] Merge mode (txt, md, AI-ready, json)
+  - [x] Total token count for the merged file
+  - [x] "Copy all" button
+  - [x] Tests, doc, quiz
 - [ ] Step 6: Filters and skip already-downloaded (date range, min/max length, skip Shorts and livestreams; a saved list of video IDs plus a button to clear it)
   - [ ] `filters.py` date range and min/max length
   - [ ] Skip Shorts and livestreams
@@ -129,7 +129,7 @@ tube2txt/
 | `core/formats.py` | Writes the file: txt, md, srt, vtt, json, AI-ready, metadata header, merge | 4, then 5 |
 | `core/tokens.py` | Estimates how many tokens a transcript is | 4 |
 | `core/naming.py` | Turns a name template like `{title}` into a safe file name | 4 |
-| `core/cleaner.py` | Clean mode: removes timestamps, tags and repeated lines | 5 |
+| `core/cleaner.py` | Clean mode: removes timestamps and tags | 5 |
 | `core/filters.py` | Date, length, Shorts and livestream filters | 6 |
 | `core/history.py` | Remembers which videos I already downloaded | 6 |
 | `core/watcher.py` | The watchlist and checking channels for new uploads | 7 |

@@ -30,9 +30,9 @@ def test_missing_keys_are_filled_with_defaults(tmp_path):
 
 
 def test_clean_options_keeps_valid_choices():
-    chosen = {"format": "srt", "template": " {date} {title} ", "header": True}
-    assert settings.clean_options(chosen) == {"format": "srt", "template": "{date} {title}", "header": True}
+    chosen = {"format": "srt", "template": " {date} {title} ", "header": True, "clean": True, "merge": True}
+    assert settings.clean_options(chosen) == {**chosen, "template": "{date} {title}"}
 
 
 def test_clean_options_replaces_bad_values_with_the_defaults():
-    assert settings.clean_options({"format": "exe", "template": "  "}) == {"format": "txt", "template": "{title}", "header": False}
+    assert settings.clean_options({"format": "exe", "template": "  "}) == {"format": "txt", "template": "{title}", "header": False, "clean": False, "merge": False}

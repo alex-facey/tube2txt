@@ -4,6 +4,7 @@ import json
 
 EXTENSIONS = {"txt": "txt", "md": "md", "ai": "md", "srt": "srt", "vtt": "vtt", "json": "json"}
 HEADER_FORMATS = {"txt", "md", "vtt", "json"}
+MERGE_FORMATS = {"txt", "md", "ai", "json"}
 
 
 def to_text(snippets):
@@ -86,25 +87,33 @@ def to_ai(snippets, video):
     return "\n\n".join(part for part in [f"# {video['title']}", facts, "## Transcript", text] if part)
 
 
-def to_json(snippets, video, header):
+def to_json(snippets, video, header, clean, labelled):
     data = {label.lower(): value for label, value in details(video)} if header else {}
-    data["segments"] = snippets
+    if labelled:
+        data.setdefault("title", video["title"])
+    data["segments"] = [{"text": snippet["text"]} for snippet in snippets] if clean else snippets
     return json.dumps(data, indent=2, ensure_ascii=False)
 
 
-def render(kind, snippets, video, header=False):
-    if kind == "srt":
-        return to_srt(snippets)
-    if kind == "vtt":
-        return to_vtt(snippets, video, header)
+def render(kind, snippets, video, header=False, clean=False, labelled=False):
+    if kind in ("srt", "vtt"):
+        subtitles = to_srt(snippets) if kind == "srt" else to_vtt(snippets, video, header)
+        return f"{video['title']}\n\n{subtitles}" if labelled else subtitles
     if kind == "md":
         return to_markdown(snippets, video, header)
     if kind == "ai":
         return to_ai(snippets, video)
     if kind == "json":
-        return to_json(snippets, video, header)
+        return to_json(snippets, video, header, clean, labelled)
     text = to_text(snippets)
     if header:
         facts = "\n".join(f"{label}: {value}" for label, value in details(video))
         return f"{facts}\n\n{text}"
-    return text
+    return f"{video['title']}\n\n{text}" if labelled else text
+
+# json can tb glues together so its rebuilt 
+def merge(kind, blocks, name):
+    if kind == "json":
+        return json.dumps({"name": name, "videos": [json.loads(block) for block in blocks]}, indent=2, ensure_ascii=False)
+    gap = "\n\n" if kind in ("md", "ai") else "\n\n\n"
+    return gap.join(blocks)
