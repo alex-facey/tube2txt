@@ -14,6 +14,7 @@ class Api:
     def __init__(self):
         self._thread = None
         self._stop = threading.Event()
+        self._transcripts = ""
 
     def find_videos(self, link):
         link = (link or "").strip()
@@ -46,11 +47,18 @@ class Api:
     def save_options(self, options):
         settings.save({**settings.load(), **settings.clean_options(options)})
 
-    def preview_name(self, options, video):
+    def preview_name(self, options, video, name=None):
         options = settings.clean_options(options)
-        return naming.preview(options["template"], video or {}, formats.EXTENSIONS[options["format"]])
+        extension = formats.EXTENSIONS[options["format"]]
+        if options["merge"] and options["format"] in formats.MERGE_FORMATS:
+            return f"{naming.merged_name(name)}.{extension}"
+        return naming.preview(options["template"], video or {}, extension)
 
-    def start_download(self, videos, folder, options=None):
+    # the text can be huge so python keeps it until the page asks
+    def get_transcripts(self):
+        return self._transcripts
+
+    def start_download(self, videos, folder, options=None, name=None):
         if not videos:
             return {"ok": False, "error": "Tick at least one video."}
         if not folder:
@@ -59,7 +67,8 @@ class Api:
             return {"ok": False, "error": "A download is already running."}
         # starts the download thread, the window stays usable while downloads are running and daemon=true lets it fully closee mid downloading
         self._stop.clear()
-        self._thread = threading.Thread(target=self._download, args=(videos, folder, settings.clean_options(options)), daemon=True)
+        self._transcripts = ""
+        self._thread = threading.Thread(target=self._download, args=(videos, folder, settings.clean_options(options), name), daemon=True)
         self._thread.start()
         return {"ok": True}
 
@@ -67,7 +76,7 @@ class Api:
     def stop_download(self):
         self._stop.set()
 
-    def _download(self, videos, folder, options):
+    def _download(self, videos, folder, options, name):
         try:
             result = runner.run(
                 videos,
@@ -76,7 +85,9 @@ class Api:
                 stop_event=self._stop,
                 delay=DELAY_SECONDS,
                 options=options,
+                name=name,
             )
+            self._transcripts = result.pop("combined", "")
             outcome = {"ok": True, **result}
         except OSError:
             outcome = {"ok": False, "error": "Could not write to that folder. Pick another one."}

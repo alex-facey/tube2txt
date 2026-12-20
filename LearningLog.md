@@ -8,3 +8,5 @@
 - stt and vtt are subtitle files
 - a token is about 4 characters of english
 - titles are cleaned because windows forbids some characters
+- two json fiels stuck together arent valid json so merge rebuilds them as one list
+- stt and vtt cant be merged

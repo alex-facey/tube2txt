@@ -564,7 +564,7 @@ li:nth-child(5n) .thumb {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
-  min-height: 36px;
+  min-height: 32px;
 }
 
 .option-label {
@@ -655,7 +655,6 @@ li:nth-child(5n) .thumb {
 }
 
 .option-row .check {
-  margin-left: auto;
   font-size: 26px;
 }
 
@@ -668,7 +667,7 @@ li:nth-child(5n) .thumb {
 }
 
 .template {
-  flex: 0 1 270px;
+  flex: 0 0 270px;
   min-width: 0;
   padding: 2px 8px;
   border: var(--u) solid var(--ink);
@@ -678,6 +677,10 @@ li:nth-child(5n) .thumb {
   font-family: var(--body);
   font-size: 26px;
   caret-shape: block;
+}
+
+.template:disabled {
+  opacity: 0.35;
 }
 
 .preview {
@@ -696,7 +699,7 @@ li:nth-child(5n) .thumb {
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
-  min-height: 96px;
+  min-height: 64px;
 }
 
 .progress {
@@ -734,6 +737,11 @@ li:nth-child(5n) .thumb {
   color: var(--paper);
   font-size: 22px;
   list-style: none;
+}
+
+.progress[hidden] + .log {
+  flex-basis: 64px;
+  max-height: 64px;
 }
 
 .log li::before {

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from tube2txt.core import formats, naming
 
-DEFAULTS = {"folder": "", "format": "txt", "template": naming.DEFAULT_TEMPLATE, "header": False}
+DEFAULTS = {"folder": "", "format": "txt", "template": naming.DEFAULT_TEMPLATE, "header": False, "clean": False, "merge": False}
 
 # Save settings in APPDATA because it is outside the project folder so they survive if app is updated or replaced
 def default_path():
@@ -32,6 +32,8 @@ def clean_options(options):
         "format": kind if kind in formats.EXTENSIONS else DEFAULTS["format"],
         "template": template or DEFAULTS["template"],
         "header": options.get("header") is True,
+        "clean": options.get("clean") is True,
+        "merge": options.get("merge") is True,
     }
 
 

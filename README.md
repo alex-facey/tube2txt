@@ -13,7 +13,7 @@ I wanted a way to mass convert Youtube videos into transcripts, so I could turn 
 - Pick the download folder, file type (txt, md, srt, vtt, json or AI-ready) and a file name template (the video title by default)
 - AI-ready format: one clean markdown file with a heading per video, made for pasting into AI tools
 - Token counter, plus a "Copy all" button that copies every transcript at once
-- Clean mode removes timestamps, `[Music]` tags and repeated lines so it reads like normal text
+- Clean mode removes timestamps, `[Music]` tags so it reads like normal text
 - Merge mode puts a whole playlist into one file
 - Metadata header at the top of each file (title, channel, date, link, length)
 - Filters by date range and video length, and can skip Shorts and livestreams

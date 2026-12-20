@@ -101,17 +101,32 @@
             <label class="choice"><input type="radio" name="format" value="json"><span>json</span></label>
           </div>
           <span class="info" tabindex="0" aria-describedby="tip-ai">i<span class="tip" id="tip-ai" role="tooltip">AI ready: Markdown with the title, channel, date and link, then the text as flowing lines. An AI can tell which video it is reading, and spends fewer tokens on line breaks.</span></span>
-          <label class="check">
-            <input type="checkbox" id="header">
-            <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
-            <span>Details at top</span>
-          </label>
         </div>
         <div class="option-row">
           <label class="option-label" for="template">Name</label>
           <input class="template" type="text" id="template" value="{title}" spellcheck="false" autocomplete="off">
           <span class="info" tabindex="0" aria-describedby="tip-name">i<span class="tip" id="tip-name" role="tooltip">Use {title}, {channel}, {date} or {id}. A / makes a folder, like {channel}/{date} - {title}</span></span>
           <span class="preview" id="preview"></span>
+        </div>
+        <div class="option-row">
+          <span class="option-label">Text</span>
+          <label class="check">
+            <input type="checkbox" id="header">
+            <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <span>Details at top</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="clean">
+            <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <span>Clean</span>
+          </label>
+          <span class="info" tabindex="0" aria-describedby="tip-clean">i<span class="tip" id="tip-clean" role="tooltip">Removes tags like [Music] and timestamps. srt and vtt keep their times.</span></span>
+          <label class="check">
+            <input type="checkbox" id="merge">
+            <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <span>One file</span>
+          </label>
+          <span class="info" tabindex="0" aria-describedby="tip-merge">i<span class="tip" id="tip-merge" role="tooltip">Puts every transcript into one file named after the playlist or channel. Works with txt, md, AI ready and json.</span></span>
         </div>
       </fieldset>
 
@@ -137,6 +152,7 @@
         <span class="folder-label">Folder</span>
         <span class="folder" id="folder" title="">No folder chosen</span>
         <button class="btn" id="folder-btn" type="button">Choose</button>
+        <button class="btn" id="copy-btn" type="button" hidden>Copy all</button>
         <button class="btn" id="download-btn" type="button">Download</button>
         <button class="btn" id="stop-btn" type="button" hidden>Stop</button>
       </div>

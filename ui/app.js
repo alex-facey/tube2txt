@@ -32,9 +32,13 @@ const formats = document.getElementById("formats");
 const headerBox = document.getElementById("header");
 const templateInput = document.getElementById("template");
 const preview = document.getElementById("preview");
+const cleanBox = document.getElementById("clean");
+const mergeBox = document.getElementById("merge");
+const copyButton = document.getElementById("copy-btn");
 
 let videos = [];
 let folder = "";
+let collectionName = "";
 
 function formatDuration(seconds) {
   if (!seconds) return "";
@@ -65,6 +69,8 @@ function updateTally() {
 
 function renderVideos(result) {
   videos = result.videos;
+  collectionName = result.name;
+  copyButton.hidden = true;
   resultBox.hidden = true;
   runBox.hidden = true;
   list.replaceChildren();
@@ -128,19 +134,24 @@ function currentOptions() {
     format: formats.querySelector("input:checked").value,
     template: templateInput.value,
     header: headerBox.checked,
+    clean: cleanBox.checked,
+    merge: mergeBox.checked,
   };
 }
 
-function syncHeader() {
-  const { format } = currentOptions();
+// it greys out choces that dont work with the chosen file type
+function syncOptions() {
+  const { format, merge } = currentOptions();
   headerBox.disabled = format === "srt" || format === "ai";
+  mergeBox.disabled = format === "srt" || format === "vtt";
+  templateInput.disabled = merge && !mergeBox.disabled;
 }
 
 // it asks python for the name, so the preview follows the same rules as the real file
 async function updatePreview() {
   const video = tickedVideos()[0] || videos[0];
   if (!video) return;
-  preview.textContent = await window.pywebview.api.preview_name(currentOptions(), video);
+  preview.textContent = await window.pywebview.api.preview_name(currentOptions(), video, collectionName);
   preview.title = preview.textContent;
 }
 
@@ -149,11 +160,13 @@ function showOptions(saved) {
   if (choice) choice.checked = true;
   templateInput.value = saved.template || "{title}";
   headerBox.checked = saved.header === true;
-  syncHeader();
+  cleanBox.checked = saved.clean === true;
+  mergeBox.checked = saved.merge === true;
+  syncOptions();
 }
 
 optionsBox.addEventListener("change", () => {
-  syncHeader();
+  syncOptions();
   updatePreview();
   window.pywebview.api.save_options(currentOptions());
 });
@@ -180,8 +193,11 @@ function fillList(headElement, listElement, items, describe) {
 }
 
 function showResult(outcome) {
-  const { saved, no_captions, failed, stopped } = outcome;
+  const { saved, no_captions, failed, stopped, merged } = outcome;
   resultLine.textContent = `${stopped ? "Stopped. " : ""}Saved ${saved.length} / No captions ${no_captions.length} / Failed ${failed.length}`;
+  if (merged) addLog(`merged: ${merged.file} (~${merged.tokens.toLocaleString("en-US")} tokens)`);
+  copyButton.textContent = "Copy all";
+  copyButton.hidden = saved.length === 0;
   fillList(noCaptionsHead, noCaptionsList, no_captions, (video) => video.title);
   fillList(failedHead, failedList, failed, (video) => `${video.title} (${video.reason})`);
   resultBox.hidden = false;
@@ -223,9 +239,9 @@ function addLog(text) {
 }
 // it hangs off window because python calls it by name
 window.onProgress = ({ done, total, title, status, reason, tokens }) => {
-  const labels = { saved: "saved", no_captions: "no captions", failed: `failed (${reason})` };
+  const labels = { saved: "saved", added: "added", no_captions: "no captions", failed: `failed (${reason})` };
   let line = `${labels[status]}: ${title}`;
-  if (status === "saved") {
+  if (status === "saved" || status === "added") {
     line += ` (~${tokens.toLocaleString("en-US")} tokens)`;
     if (reason) line += ` [${reason}]`;
   }
@@ -249,11 +265,12 @@ downloadButton.addEventListener("click", async () => {
   const ticked = tickedVideos();
   setRunning(true);
   resultBox.hidden = true;
+  copyButton.hidden = true;
   log.replaceChildren();
   showProgress(0, ticked.length);
   runBox.hidden = ticked.length === 0 || !folder;
   try {
-    const started = await window.pywebview.api.start_download(ticked, folder, currentOptions());
+    const started = await window.pywebview.api.start_download(ticked, folder, currentOptions(), collectionName);
     if (!started.ok) {
       statusLine.textContent = started.error;
       setRunning(false);
@@ -262,6 +279,16 @@ downloadButton.addEventListener("click", async () => {
   } catch (error) {
     statusLine.textContent = "Could not reach the app. Try restarting it.";
     setRunning(false);
+  }
+});
+
+// the page does the copying and shows a message if it fails
+copyButton.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(await window.pywebview.api.get_transcripts());
+    copyButton.textContent = "Copied";
+  } catch (error) {
+    statusLine.textContent = "Could not copy. Try again.";
   }
 });
 

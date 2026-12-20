@@ -32,6 +32,10 @@ def fill(template, video, no_date="No date", no_channel="Unknown channel"):
     return [safe_name(PLACEHOLDER.sub(lambda match: values[match[1]], piece)) for piece in pieces]
 
 
+def merged_name(name):
+    return safe_name(name or "Transcripts")
+
+
 def preview(template, video, extension):
     parts = fill(template, video, no_date="YYYY-MM-DD", no_channel="Channel")
     return "/".join(parts) + f".{extension}"
