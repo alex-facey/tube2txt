@@ -28,14 +28,15 @@
     </div>
 
     <nav class="nav" aria-label="Pages">
-      <a href="#" aria-current="page">
+      <a href="#" data-page="download-page" aria-current="page">
         <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
         <span class="label">Download</span>
         <svg class="pointer" aria-hidden="true"><use href="#i-pointer"/></svg>
       </a>
-      <a href="#">
+      <a href="#" data-page="watch-page">
         <svg class="icon" aria-hidden="true"><use href="#i-watch"/></svg>
         <span class="label">Watchlist</span>
+        <svg class="pointer" aria-hidden="true"><use href="#i-pointer"/></svg>
       </a>
       <a href="#">
         <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>
@@ -53,6 +54,7 @@
   </aside>
 
   <main class="main">
+    <div class="page" id="download-page">
     <header class="head">
       <h1>Download</h1>
       <p>Video, playlist or channel link.</p>
@@ -188,6 +190,68 @@
         <button class="btn" id="stop-btn" type="button" hidden>Stop</button>
       </div>
     </section>
+
+    </div>
+
+    <div class="page" id="watch-page" hidden>
+      <header class="head">
+        <h1>Watchlist</h1>
+        <p>New uploads, saved for you.</p>
+      </header>
+
+      <form class="find" id="watch-form">
+        <div class="field">
+          <span class="prompt" aria-hidden="true">&gt;</span>
+          <input type="text" id="watch-link" placeholder="youtube.com/@name" aria-label="YouTube channel link"
+                 spellcheck="false" autocomplete="off">
+        </div>
+        <button class="btn" id="watch-btn" type="submit">Watch channel</button>
+      </form>
+
+      <p class="status" id="watch-status" role="status"></p>
+
+      <section class="panel" aria-label="Watched channels">
+        <div class="summary">
+          <span class="name" id="watch-total">0 channels</span>
+          <span class="count" id="last-check"></span>
+        </div>
+
+        <p class="empty" id="watch-empty">Paste a channel link above to start watching it. Only videos uploaded after you add it are saved.</p>
+        <ul class="list" id="channels" hidden></ul>
+
+        <div class="options">
+          <div class="option-row">
+            <label class="check">
+              <input type="checkbox" id="daily">
+              <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span>Check daily at 12:00</span>
+            </label>
+            <span class="info" tabindex="0" aria-describedby="tip-daily">i<span class="tip" id="tip-daily" role="tooltip">Windows runs a short check once a day, even when the app is closed. If your PC is off at 12:00, it runs once it is back on.</span></span>
+            <span class="same">Same options as Download</span>
+            <span class="info" tabindex="0" aria-describedby="tip-same">i<span class="tip" id="tip-same" role="tooltip">Uses the type, name, text, length and skip options from the Download page. The dates and One file are ignored here.</span></span>
+          </div>
+        </div>
+
+        <ul class="log" id="watch-log" role="log" hidden></ul>
+
+        <div class="footer">
+          <span class="folder-label">Folder</span>
+          <span class="folder" title="">No folder chosen</span>
+          <button class="btn" id="watch-folder-btn" type="button">Choose</button>
+          <button class="btn" id="check-btn" type="button">Check now</button>
+          <button class="btn" id="watch-stop-btn" type="button" hidden>Stop</button>
+        </div>
+      </section>
+    </div>
+
+    <template id="channel-template">
+      <li class="channel">
+        <svg class="icon" aria-hidden="true"><use href="#i-watch"/></svg>
+        <span class="title"></span>
+        <span class="state"></span>
+        <button class="small-btn" type="button">Remove</button>
+      </li>
+    </template>
 
     <!-- because theres a undefined amount of rows until the link is pasted in and the number of videos are counted. The template is copied once per video-->
     <template id="row-template">
