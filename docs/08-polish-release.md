@@ -1,7 +1,7 @@
 # Step 8: Polish and release
 
 ## What it does
-The app gets its finishing pixel touches. "One file" can be split into parts under a token limit. The app is packed into `Tube2Txt.exe` and released on GitHub.
+The app gets its finishing pixel touches. "One file" can be split into parts under a token limit. The History and Settings pages work, and the logo is now a T2T badge. The app is packed into `Tube2Txt.exe` and released on GitHub.
 
 ## New concepts
 - **Auto-split:** videos are added to a part until one more would go over the limit, then a new part starts. A video is never cut in half, so a single huge video gets a part of its own.
@@ -14,6 +14,7 @@ The app gets its finishing pixel touches. "One file" can be split into parts und
 ## Files
 | File | Change |
 |---|---|
+| `core/history.py` | Saves each video's title, channel and time, not just its ID. Old files of IDs still load |
 | `core/formats.py` | `split` groups merged videos into parts |
 | `core/runner.py` | Writes one file per part, numbered when there is more than one |
 | `core/settings.py` | Remembers the token limit (default 150,000) |
@@ -22,10 +23,11 @@ The app gets its finishing pixel touches. "One file" can be split into parts und
 | `ui/` | Block cursor, typing logo, block progress bar, Size row, press and hover effects |
 | `requirements.txt` | Adds PyInstaller |
 | `README.md` | Screenshot, build steps |
+| `ui/icon.ico` | The T2T badge as the exe, window and taskbar icon. At 16px the letters are redrawn bolder so they stay readable |
 
 ## How to build the exe
 ```
-pyinstaller --noconfirm --onefile --windowed --name Tube2Txt --add-data "ui;ui" --paths . tube2txt\app.py
+pyinstaller --noconfirm --onefile --windowed --name Tube2Txt --icon ui\icon.ico --add-data "ui;ui" --paths . tube2txt\app.py
 ```
 The exe is written to `dist\Tube2Txt.exe`.
 
@@ -38,4 +40,4 @@ Run `python -m pytest`.
 4. Download some videos. The bar fills one block at a time and the logo lines keep typing until it ends.
 5. Hover over an unticked box and press a small button. The box fills with dots and the button presses in.
 6. Open `dist\Tube2Txt.exe`. It works like the Python version.
-7. Turn on "Check daily" from the exe. In Task Scheduler, the task runs `Tube2Txt.exe --check`.
+7. Open History. Your downloads are listed newest first, and "Clear history" empties it.. Open Settings and change the Size. The Size row on Download shows the same number. Turning "Check daily" on here ticks it on Watchlist too.. The exe, its taskbar button and the window show the T2T icon.. Turn on "Check daily" from the exe. In Task Scheduler, the task runs `Tube2Txt.exe --check`.

@@ -80,6 +80,8 @@ It should look cool and custom, not like a default app with new colours. Startin
   - [x] Auto-split in merge mode: split the merged file into numbered parts under a token limit I can set (default 150k), only between videos
   - [x] PyInstaller .exe
   - [x] README screenshot or GIF
+  - [x] History and Settings pages
+  - [x] New logo and app icon
   - [ ] GitHub release
 
 ## File split

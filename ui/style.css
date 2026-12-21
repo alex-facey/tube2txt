@@ -129,8 +129,8 @@ svg {
 
 .logo {
   flex: none;
-  width: 64px;
-  height: 56px;
+  width: 60px;
+  height: 36px;
 }
 
 .wordmark {
@@ -980,6 +980,7 @@ li:nth-child(5n) .thumb {
 }
 
 .logo .line {
+  fill: var(--ink);
   animation: line-1 600ms steps(1, end) both;
 }
 
@@ -1007,6 +1008,59 @@ li:nth-child(5n) .thumb {
 
 .tokens {
   width: 120px;
+}
+
+.summary .info {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.summary .small-btn {
+  margin-left: auto;
+}
+
+.past {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 200px) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 6px 20px;
+  background-image: var(--dots);
+  background-size: 4px 2px;
+  background-position: 0 100%;
+  background-repeat: repeat-x;
+}
+
+.past .meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel.fit {
+  flex: none;
+}
+
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 64px;
+  padding: 8px 20px;
+  font-size: 26px;
+  background-image: var(--dots);
+  background-size: 4px 2px;
+  background-position: 0 100%;
+  background-repeat: repeat-x;
+}
+
+.setting:last-child {
+  background-image: none;
+}
+
+.setting .option-label {
+  width: 96px;
 }
 
 @keyframes cursor {
@@ -1112,6 +1166,14 @@ li:nth-child(5n) .thumb {
 
   .thumb,
   .meta {
+    display: none;
+  }
+
+  .past {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .past .meta:nth-child(2) {
     display: none;
   }
 

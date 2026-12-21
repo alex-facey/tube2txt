@@ -43,7 +43,7 @@ Run the tests with `python -m pytest`.
 ## Build the exe
 
 ```
-pyinstaller --noconfirm --onefile --windowed --name Tube2Txt --add-data "ui;ui" --paths . tube2txt\app.py
+pyinstaller --noconfirm --onefile --windowed --name Tube2Txt --icon ui\icon.ico --add-data "ui;ui" --paths . tube2txt\app.py
 ```
 
 The exe is written to `dist\Tube2Txt.exe`.

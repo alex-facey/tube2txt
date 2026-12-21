@@ -19,3 +19,4 @@
 - an exe lets people use the app without installing python
 - one codebase can behave differently as a scritp and as an exe 
 - inside a onefile exe, files are unpacked to a temporary folder, so never assume they sit next to your code
+- 

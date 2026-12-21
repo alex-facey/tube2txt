@@ -24,7 +24,8 @@ def main():
         height=800,
         min_size=(720, 560),
     )
-    webview.start()
+    # sts the window and taskbar icon
+    webview.start(icon=str(UI_DIR / "icon.ico"))
 
 
 if __name__ == "__main__":

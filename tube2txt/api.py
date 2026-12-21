@@ -56,8 +56,8 @@ class Api:
             return f"{naming.merged_name(name)}.{extension}"
         return naming.preview(options["template"], video or {}, extension)
 
-    def history_count(self):
-        return len(history.load())
+    def history_entries(self):
+        return list(reversed(history.entries()))
 
     def clear_history(self):
         history.clear()

@@ -62,6 +62,16 @@ const dailyBox = document.getElementById("daily");
 const checkButton = document.getElementById("check-btn");
 const splitRow = document.getElementById("split-row");
 const splitInput = document.getElementById("split-tokens");
+const historyTotal = document.getElementById("history-total");
+const historyEmpty = document.getElementById("history-empty");
+const historyList = document.getElementById("history-list");
+const historyClearButton = document.getElementById("history-clear-btn");
+const pastTemplate = document.getElementById("past-template");
+const settingsStatus = document.getElementById("settings-status");
+const settingsFolderButton = document.getElementById("settings-folder-btn");
+const settingsDaily = document.getElementById("settings-daily");
+const settingsSplit = document.getElementById("settings-split");
+const dailyBoxes = [dailyBox, settingsDaily];
 
 let videos = [];
 let folder = "";
@@ -204,21 +214,40 @@ function showOptions(saved) {
   shortsBox.checked = saved.skip_shorts === true;
   liveBox.checked = saved.skip_live === true;
   splitInput.value = saved.split_tokens || 150000;
+  settingsSplit.value = splitInput.value;
   syncOptions();
 }
-
+// rebuilds the list each time so its fresh after eveyr download or lcear
 async function showHistory() {
-  const total = await window.pywebview.api.history_count();
-  historyCount.textContent = `${total} downloaded`;
-  clearButton.hidden = total === 0;
+  const entries = await window.pywebview.api.history_entries();
+  historyCount.textContent = `${entries.length} downloaded`;
+  historyTotal.textContent = `${entries.length} ${entries.length === 1 ? "video" : "videos"}`;
+  clearButton.hidden = entries.length === 0;
+  historyClearButton.hidden = entries.length === 0;
+  historyEmpty.hidden = entries.length > 0;
+  historyList.hidden = entries.length === 0;
+  historyList.replaceChildren();
+  for (const entry of entries) {
+    const row = pastTemplate.content.cloneNode(true);
+    const [channel, saved] = row.querySelectorAll(".meta");
+    row.querySelector(".title").textContent = entry.title;
+    row.querySelector(".title").title = entry.title;
+    channel.textContent = entry.channel;
+    saved.textContent = entry.saved;
+    historyList.appendChild(row);
+  }
 }
 
-clearButton.addEventListener("click", async () => {
+async function clearHistory() {
   await window.pywebview.api.clear_history();
   showHistory();
-});
+}
+
+clearButton.addEventListener("click", clearHistory);
+historyClearButton.addEventListener("click", clearHistory);
 
 optionsBox.addEventListener("change", () => {
+  settingsSplit.value = splitInput.value;
   syncOptions();
   updatePreview();
   window.pywebview.api.save_options(currentOptions());
@@ -271,6 +300,7 @@ async function chooseFolder() {
 
 folderButton.addEventListener("click", chooseFolder);
 watchFolderButton.addEventListener("click", chooseFolder);
+settingsFolderButton.addEventListener("click", chooseFolder);
 
 function setRunning(running) {
   downloadButton.hidden = running;
@@ -377,6 +407,7 @@ for (const link of navLinks) {
       document.getElementById(other.dataset.page).hidden = other !== link;
     }
     link.setAttribute("aria-current", "page");
+    if (link.dataset.page === "history-page") showHistory();
   });
 }
 
@@ -505,15 +536,32 @@ watchStopButton.addEventListener("click", async () => {
   await window.pywebview.api.stop_download();
 });
 
-dailyBox.addEventListener("change", async () => {
+async function changeDaily(event) {
+  const on = event.target.checked;
   watchStatus.textContent = "";
-  dailyBox.disabled = true;
-  const changed = await window.pywebview.api.set_daily(dailyBox.checked);
-  if (!changed.ok) {
-    dailyBox.checked = !dailyBox.checked;
-    watchStatus.textContent = changed.error;
+  settingsStatus.textContent = "";
+  for (const box of dailyBoxes) {
+    box.checked = on;
+    box.disabled = true;
   }
-  dailyBox.disabled = false;
+  const changed = await window.pywebview.api.set_daily(on);
+  for (const box of dailyBoxes) {
+    box.checked = changed.ok ? on : !on;
+    box.disabled = false;
+  }
+  //  if windows refuses the change, both checkboxes go back, so they never hsow the wrong state
+  if (!changed.ok) {
+    watchStatus.textContent = changed.error;
+    settingsStatus.textContent = changed.error;
+  }
+}
+
+for (const box of dailyBoxes) box.addEventListener("change", changeDaily);
+
+// copies the number into the downloads pages box so both pages save the samee setting
+settingsSplit.addEventListener("change", () => {
+  splitInput.value = settingsSplit.value;
+  window.pywebview.api.save_options(currentOptions());
 });
 
 // the font is monospace so the cursor position is just letters x 1 ch
@@ -553,5 +601,6 @@ window.addEventListener("pywebviewready", async () => {
   // starts the check when the app opens
   // waits until the page is ready so the page can show the updates
   if (channels.length > 0) checkWatchlist();
-  dailyBox.checked = await window.pywebview.api.daily_is_on();
+  const daily = await window.pywebview.api.daily_is_on();
+  for (const box of dailyBoxes) box.checked = daily;
 });

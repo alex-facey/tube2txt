@@ -219,3 +219,8 @@ def test_add_channel_turns_problems_into_messages(monkeypatch):
     result = Api().add_channel("youtube.com/@name")
     assert result["ok"] is False
     assert "secret" not in result["error"]
+
+
+def test_history_is_shown_newest_first(monkeypatch):
+    monkeypatch.setattr(api_module.history, "entries", lambda: [{"id": "old"}, {"id": "new"}])
+    assert [entry["id"] for entry in Api().history_entries()] == ["new", "old"]
