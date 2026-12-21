@@ -60,6 +60,8 @@ const channelList = document.getElementById("channels");
 const channelTemplate = document.getElementById("channel-template");
 const dailyBox = document.getElementById("daily");
 const checkButton = document.getElementById("check-btn");
+const splitRow = document.getElementById("split-row");
+const splitInput = document.getElementById("split-tokens");
 
 let videos = [];
 let folder = "";
@@ -167,6 +169,7 @@ function currentOptions() {
     max_minutes: maxInput.value,
     skip_shorts: shortsBox.checked,
     skip_live: liveBox.checked,
+    split_tokens: splitInput.value,
   };
 }
 
@@ -176,6 +179,7 @@ function syncOptions() {
   headerBox.disabled = format === "srt" || format === "ai";
   mergeBox.disabled = format === "srt" || format === "vtt";
   templateInput.disabled = merge && !mergeBox.disabled;
+  splitRow.hidden = !merge || mergeBox.disabled;
 }
 
 // it asks python for the name, so the preview follows the same rules as the real file
@@ -199,6 +203,7 @@ function showOptions(saved) {
   maxInput.value = saved.max_minutes || "";
   shortsBox.checked = saved.skip_shorts === true;
   liveBox.checked = saved.skip_live === true;
+  splitInput.value = saved.split_tokens || 150000;
   syncOptions();
 }
 
@@ -245,7 +250,7 @@ function fillList(headElement, listElement, items, describe) {
 function showResult(outcome) {
   const { saved, no_captions, failed, skipped, stopped, merged } = outcome;
   resultLine.textContent = `${stopped ? "Stopped. " : ""}Saved ${saved.length} / No captions ${no_captions.length} / Failed ${failed.length} / Skipped ${skipped.length}`;
-  if (merged) addLog(`merged: ${merged.file} (~${merged.tokens.toLocaleString("en-US")} tokens)`);
+  for (const part of merged || []) addLog(`merged: ${part.file} (~${part.tokens.toLocaleString("en-US")} tokens)`);
   copyButton.textContent = "Copy all";
   copyButton.hidden = saved.length === 0;
   fillList(noCaptionsHead, noCaptionsList, no_captions, (video) => video.title);
@@ -276,10 +281,16 @@ function setRunning(running) {
   folderButton.disabled = running;
   optionsBox.hidden = running;
   progressRow.hidden = !running;
+  syncBusy();
+}
+
+function syncBusy() {
+  document.body.classList.toggle("busy", !stopButton.hidden || !watchStopButton.hidden);
 }
 
 function showProgress(done, total) {
-  barFill.style.width = `${total ? (done / total) * 100 : 0}%`;
+  barFill.style.setProperty("--p", total ? done / total : 0);
+  barFill.classList.toggle("full", total > 0 && done === total);
   barCount.textContent = `${done} / ${total}`;
   bar.setAttribute("aria-valuemax", total);
   bar.setAttribute("aria-valuenow", done);
@@ -408,6 +419,7 @@ function setChecking(checking) {
   watchButton.disabled = checking;
   watchFolderButton.disabled = checking;
   for (const button of channelList.querySelectorAll("button")) button.disabled = checking;
+  syncBusy();
 }
 
 async function checkWatchlist() {
@@ -471,6 +483,7 @@ watchForm.addEventListener("submit", async (event) => {
     const added = await window.pywebview.api.add_channel(watchInput.value);
     if (added.ok) {
       watchInput.value = "";
+      watchCursor();
       await showWatchlist();
     } else {
       watchStatus.textContent = added.error;
@@ -502,6 +515,34 @@ dailyBox.addEventListener("change", async () => {
   }
   dailyBox.disabled = false;
 });
+
+// the font is monospace so the cursor position is just letters x 1 ch
+function trackCursor(input) {
+  const field = input.closest(".field");
+  const cursor = field.querySelector(".cursor");
+  const update = () => {
+    const focused = document.activeElement === input;
+    const at = input.selectionStart ?? input.value.length;
+    const fits = input.scrollWidth <= input.clientWidth && (at + 1) * cursor.offsetWidth <= input.clientWidth - 16;
+    // brings back the normal cursor when the fake one would be wrong, like when the text is selected or too long
+    const native = focused && (input.selectionStart !== input.selectionEnd || !fits);
+    field.classList.toggle("fake", focused && !native);
+    cursor.hidden = native || !(focused || !input.value);
+    cursor.style.setProperty("--at", at);
+    cursor.style.animation = "none";
+    cursor.offsetWidth;
+    cursor.style.animation = "";
+  };
+  for (const name of ["input", "keydown", "keyup", "click", "focus", "blur", "select"]) {
+    input.addEventListener(name, () => requestAnimationFrame(update));
+  }
+  window.addEventListener("resize", update);
+  update();
+  return update;
+}
+
+trackCursor(linkInput);
+const watchCursor = trackCursor(watchInput);
 
 window.addEventListener("pywebviewready", async () => {
   const saved = await window.pywebview.api.get_settings();

@@ -230,6 +230,7 @@ svg {
 }
 
 .field {
+  position: relative;
   display: flex;
   flex: 1;
   min-width: 0;
@@ -825,9 +826,20 @@ li:nth-child(5n) .thumb {
 }
 
 .bar-fill {
-  width: 0;
+  width: calc(var(--p, 0) * 100%);
   height: 100%;
   background-image: repeating-linear-gradient(90deg, var(--ink) 0 12px, transparent 0 16px);
+}
+
+/* only uses round() if the browser supports it so the bar cant break */
+@supports (width: round(down, 50%, 16px)) {
+  .bar-fill {
+    width: round(down, calc(var(--p, 0) * 100%), 16px);
+  }
+
+  .bar-fill.full {
+    width: 100%;
+  }
 }
 
 .bar-count {
@@ -948,6 +960,93 @@ li:nth-child(5n) .thumb {
   background: var(--ink);
 }
 
+.cursor {
+  position: absolute;
+  top: 12px;
+  left: calc(72px + var(--at, 0) * 1ch);
+  width: 1ch;
+  height: 32px;
+  background: var(--paper);
+  font-family: var(--body);
+  font-size: 30px;
+  /* inverts colours so the letter under the white block shows up white */
+  mix-blend-mode: difference;
+  pointer-events: none;
+  animation: cursor 1s steps(1) infinite;
+}
+
+.field.fake input {
+  caret-color: transparent;
+}
+
+.logo .line {
+  animation: line-1 600ms steps(1, end) both;
+}
+
+.logo .line:nth-of-type(3) {
+  animation-name: line-2;
+}
+
+.logo .line:nth-of-type(4) {
+  animation-name: line-3;
+}
+
+.busy .logo .line {
+  animation-duration: 1.2s;
+  animation-iteration-count: infinite;
+}
+
+.small-btn:active {
+  transform: translate(var(--u), var(--u));
+}
+
+.check:hover input:not(:checked, :disabled) + .box {
+  background-image: var(--d25);
+  background-size: 4px 4px;
+}
+
+.tokens {
+  width: 120px;
+}
+
+@keyframes cursor {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes line-1 {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes line-2 {
+  0%,
+  25% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes line-3 {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  75%,
+  100% {
+    opacity: 1;
+  }
+}
+
 @keyframes reveal {
   from {
     clip-path: inset(0 0 100% 0);
@@ -1024,7 +1123,9 @@ li:nth-child(5n) .thumb {
 
 @media (prefers-reduced-motion: reduce) {
   .list,
-  .channel.checking .icon {
+  .channel.checking .icon,
+  .cursor,
+  .logo .line {
     animation: none;
   }
 }

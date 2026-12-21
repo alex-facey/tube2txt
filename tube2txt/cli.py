@@ -32,7 +32,7 @@ TASK_XML = """<?xml version="1.0" encoding="UTF-16"?>
   <Actions>
     <Exec>
       <Command>{command}</Command>
-      <Arguments>-m tube2txt.cli</Arguments>
+      <Arguments>{arguments}</Arguments>
       <WorkingDirectory>{folder}</WorkingDirectory>
     </Exec>
   </Actions>
@@ -40,9 +40,13 @@ TASK_XML = """<?xml version="1.0" encoding="UTF-16"?>
 """
 
 
-def task_xml(python=None, folder=ROOT):
-    python = python or Path(sys.executable).with_name("pythonw.exe")
-    return TASK_XML.format(day=date.today().isoformat(), command=escape(str(python)), folder=escape(str(folder)))
+def task_xml():
+    # frozen tells the exe and the python version apart so the task gets right command
+    if getattr(sys, "frozen", False):
+        command, arguments, folder = Path(sys.executable), "--check", Path(sys.executable).parent
+    else:
+        command, arguments, folder = Path(sys.executable).with_name("pythonw.exe"), "-m tube2txt.cli", ROOT
+    return TASK_XML.format(day=date.today().isoformat(), command=escape(str(command)), arguments=arguments, folder=escape(str(folder)))
 
 
 def schtasks(*arguments):

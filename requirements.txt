@@ -2,3 +2,4 @@ pywebview
 yt-dlp
 youtube-transcript-api
 pytest
+pyinstaller

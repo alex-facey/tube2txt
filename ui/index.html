@@ -16,14 +16,13 @@
 <symbol id="i-settings" viewBox="0 0 12 12"><path d="M2 0h4v1h-4zM0 1h12v1h-12zM2 2h4v1h-4zM7 4h4v1h-4zM0 5h12v1h-12zM7 6h4v1h-4zM3 8h4v1h-4zM0 9h12v1h-12zM3 10h4v1h-4z"/></symbol>
 <symbol id="i-check" viewBox="0 0 8 6"><path d="M6 0h2v1h-2zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"/></symbol>
 <symbol id="i-pointer" viewBox="0 0 4 7"><path d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z"/></symbol>
-<symbol id="i-logo" viewBox="0 0 16 14"><path d="M0 0h2v1h-2zM0 1h2v1h-2zM0 2h4v1h-4zM9 2h7v1h-7zM0 3h4v1h-4zM9 3h7v1h-7zM0 4h6v1h-6zM0 5h6v1h-6zM0 6h8v1h-8zM9 6h5v1h-5zM15 6h1v1h-1zM0 7h8v1h-8zM9 7h4v1h-4zM14 7h1v1h-1zM0 8h6v1h-6zM0 9h6v1h-6zM0 10h4v1h-4zM9 10h3v1h-3zM13 10h1v1h-1zM0 11h4v1h-4zM9 11h2v1h-2zM12 11h1v1h-1zM0 12h2v1h-2zM0 13h2v1h-2z"/></symbol>
 </svg>
 
 <div class="app">
 
   <aside class="sidebar">
     <div class="brand">
-      <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+      <svg class="logo" viewBox="0 0 16 14" aria-hidden="true"><path d="M0 0h2v2h-2zM0 2h4v2h-4zM0 4h6v2h-6zM0 6h8v2h-8zM0 8h6v2h-6zM0 10h4v2h-4zM0 12h2v2h-2z"/><path class="line" d="M9 2h7v2h-7z"/><path class="line" d="M9 6h5v2h-5zM15 6h1v1h-1zM14 7h1v1h-1z"/><path class="line" d="M9 10h3v2h-3zM13 10h1v1h-1zM12 11h1v1h-1z"/></svg>
       <span class="wordmark">Tube2Txt</span>
     </div>
 
@@ -48,7 +47,7 @@
       </a>
     </nav>
 
-    <p class="version">v0.1</p>
+    <p class="version">v1.0</p>
 
     <div class="fade" aria-hidden="true"><span></span><span></span><span></span></div>
   </aside>
@@ -66,6 +65,7 @@
         <input type="text" id="link" name="link"
                placeholder="youtube.com/@name" aria-label="YouTube link"
                spellcheck="false" autocomplete="off" autofocus>
+        <span class="cursor" aria-hidden="true"></span>
       </div>
       <button class="btn" id="find-btn" type="submit">Find videos</button>
     </form>
@@ -129,6 +129,12 @@
             <span>One file</span>
           </label>
           <span class="info" tabindex="0" aria-describedby="tip-merge">i<span class="tip" id="tip-merge" role="tooltip">Puts every transcript into one file named after the playlist or channel. Works with txt, md, AI ready and json.</span></span>
+        </div>
+        <div class="option-row" id="split-row" hidden>
+          <label class="option-label" for="split-tokens">Size</label>
+          <input class="entry tokens" type="number" id="split-tokens" min="1000" step="1000" value="150000">
+          <span>tokens per file</span>
+          <span class="info" tabindex="0" aria-describedby="tip-split">i<span class="tip" id="tip-split" role="tooltip">If One file goes over this, it is saved as numbered parts that each fit. A video is never cut in half.</span></span>
         </div>
         <div class="option-row">
           <span class="option-label">Only</span>
@@ -204,6 +210,7 @@
           <span class="prompt" aria-hidden="true">&gt;</span>
           <input type="text" id="watch-link" placeholder="youtube.com/@name" aria-label="YouTube channel link"
                  spellcheck="false" autocomplete="off">
+          <span class="cursor" aria-hidden="true"></span>
         </div>
         <button class="btn" id="watch-btn" type="submit">Watch channel</button>
       </form>

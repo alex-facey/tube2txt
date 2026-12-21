@@ -14,12 +14,12 @@ I wanted a way to mass convert Youtube videos into transcripts, so I could turn 
 - AI-ready format: one clean markdown file with a heading per video, made for pasting into AI tools
 - Token counter, plus a "Copy all" button that copies every transcript at once
 - Clean mode removes timestamps, `[Music]` tags so it reads like normal text
-- Merge mode puts a whole playlist into one file
+- Merge mode puts a whole playlist into one file, split into numbered parts under a token limit you set
 - Metadata header at the top of each file (title, channel, date, link, length)
 - Filters by date range and video length, and can skip Shorts and livestreams
 - Skips videos you've already downloaded, so running a channel again only grabs new uploads
 - Watch a channel: new uploads are grabbed when you open the app, with an optional daily check
-- Custom pixel-style design, with hover tips explaining every option
+- Custom pixel-style design, with hover tips on the options that need explaining
 - Completely free with no ads: no API keys, paywalls or paid services
 
 ## What I Learned
@@ -30,4 +30,20 @@ Windows only.
 
 1. Download the latest `.exe` from the Releases page
 2. Open it, paste a YouTube link and pick a folder
-3. Choose your options and press Start
+3. Choose your options and press Download
+
+## Run from source
+
+1. `python -m venv .venv` then `.venv\Scripts\activate`
+2. `pip install -r requirements.txt`
+3. `python -m tube2txt.app`
+
+Run the tests with `python -m pytest`.
+
+## Build the exe
+
+```
+pyinstaller --noconfirm --onefile --windowed --name Tube2Txt --add-data "ui;ui" --paths . tube2txt\app.py
+```
+
+The exe is written to `dist\Tube2Txt.exe`.

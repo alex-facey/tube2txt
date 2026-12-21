@@ -149,7 +149,7 @@ def test_save_options_keeps_the_folder(monkeypatch):
     monkeypatch.setattr(settings, "save", saved.append)
     Api().save_options({"format": "vtt", "template": "{title}", "header": True})
     assert saved == [{"folder": "C:/out", "format": "vtt", "template": "{title}", "header": True, "clean": False, "merge": False,
-        "after": "", "before": "", "min_minutes": 0, "max_minutes": 0, "skip_shorts": False, "skip_live": False}]
+        "after": "", "before": "", "min_minutes": 0, "max_minutes": 0, "skip_shorts": False, "skip_live": False, "split_tokens": 150000}]
 
 
 def test_preview_name_of_a_merged_file_uses_the_playlist_name():

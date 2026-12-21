@@ -20,6 +20,7 @@ You add channels to a watchlist. Each time the app opens, it saves the transcrip
 | `ui/` | The Watchlist page and working sidebar links |
 
 ## Good to know
+- The daily check is hidden: it runs pythonw (or the exe with --check), so no app window or terminal window opens.
 - A video with no captions yet is tried again at the next check.
 - Watched channels use the options from the Download page, except the dates and "One file".
 - Each check looks at the newest 50 videos in each channel tab. If a channel posts more than that between checks, the oldest are missed.
@@ -32,6 +33,6 @@ Run `python -m pytest`.
 2. Add the same channel again, then paste a video link. Each shows a message.
 3. Press "Check now". The channel shows "checking", then "up to date".
 4. To fake a new upload, close the app, open `%APPDATA%\Tube2Txt\watchlist.json`, delete the first ID in `seen` (and its comma), and save. Open the app. That video is saved, unless you have downloaded it before.
-5. Tick "Check daily". Open Task Scheduler and find "Tube2Txt daily check". Right-click it and choose Run. "Last Run Result" shows 0x0.
+5. Tick "Check daily". Open Task Scheduler and find "Tube2Txt daily check". Right-click it and choose Run. No window opens, and "Last Run Result" shows 0x0.
 6. Untick it. The task is gone after a refresh.
 7. Remove the channel. It leaves the list.
