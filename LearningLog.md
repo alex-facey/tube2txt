@@ -9,4 +9,7 @@
 - a token is about 4 characters of english
 - titles are cleaned because windows forbids some characters
 - two json fiels stuck together arent valid json so merge rebuilds them as one list
-- stt and vtt cant be merged
+- srt and vtt cant be merged
+- youtube leaves a "quick list" that has some details about each video 
+- use a unique ID to track things becaus enames can change or repeat in the future
+- do cheap checks first and only make a slow request when you actually need the data

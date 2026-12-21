@@ -62,12 +62,12 @@ It should look cool and custom, not like a default app with new colours. Startin
   - [x] Total token count for the merged file
   - [x] "Copy all" button
   - [x] Tests, doc, quiz
-- [ ] Step 6: Filters and skip already-downloaded (date range, min/max length, skip Shorts and livestreams; a saved list of video IDs plus a button to clear it)
-  - [ ] `filters.py` date range and min/max length
-  - [ ] Skip Shorts and livestreams
-  - [ ] `history.py` saves video IDs and skips them
-  - [ ] Clear history button
-  - [ ] Tests, doc, quiz
+- [x] Step 6: Filters and skip already-downloaded (date range, min/max length, skip Shorts and livestreams; a saved list of video IDs plus a button to clear it)
+  - [x] `filters.py` date range and min/max length
+  - [x] Skip Shorts and livestreams
+  - [x] `history.py` saves video IDs and skips them
+  - [x] Clear history button
+  - [x] Tests, doc, quiz
 - [ ] Step 7: Watch a channel (a watchlist of channels; new uploads are checked and downloaded every time I open the app, plus an optional "check daily" toggle that the app sets up in Windows Task Scheduler for me, which runs a short check once a day and then closes, so nothing stays running in the background)
   - [ ] `watcher.py` and the Watchlist page
   - [ ] Check for new uploads when the app opens

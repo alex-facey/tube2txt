@@ -5,13 +5,17 @@ def to_video(entry):
     video_id = entry.get("id")
     if not video_id:
         return None
+    url = entry.get("url") or f"https://www.youtube.com/watch?v={video_id}"
     return {
         "id": video_id,
         "title": entry.get("title") or video_id,
-        "url": entry.get("url") or f"https://www.youtube.com/watch?v={video_id}",
+        "url": url,
         "duration": entry.get("duration"),
         "date": entry.get("upload_date"),
         "channel": entry.get("channel") or entry.get("uploader"),
+        "live_status": entry.get("live_status"),
+        # marks a video as a short if its link contins /shorts/ or youtube labels it as one
+        "short": "/shorts/" in url or entry.get("media_type") == "short",
     }
 
 #a channel comes back as tabs (Videos, Shorts, Live), each holding its own videos, so we open them into one list.
@@ -47,6 +51,8 @@ def fetch_details(video_id):
         "date": info.get("upload_date"),
         "channel": info.get("channel") or info.get("uploader"),
         "duration": info.get("duration"),
+        "live_status": info.get("live_status"),
+        "short": info.get("media_type") == "short",
     }
 
 

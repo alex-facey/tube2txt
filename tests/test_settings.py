@@ -30,9 +30,20 @@ def test_missing_keys_are_filled_with_defaults(tmp_path):
 
 
 def test_clean_options_keeps_valid_choices():
-    chosen = {"format": "srt", "template": " {date} {title} ", "header": True, "clean": True, "merge": True}
+    chosen = {"format": "srt", "template": " {date} {title} ", "header": True, "clean": True, "merge": True,
+              "after": "2026-01-02", "before": "2026-02-03", "min_minutes": 2, "max_minutes": 30, "skip_shorts": True, "skip_live": True}
     assert settings.clean_options(chosen) == {**chosen, "template": "{date} {title}"}
 
 
 def test_clean_options_replaces_bad_values_with_the_defaults():
-    assert settings.clean_options({"format": "exe", "template": "  "}) == {"format": "txt", "template": "{title}", "header": False, "clean": False, "merge": False}
+    assert settings.clean_options({"format": "exe", "template": "  "}) == {"format": "txt", "template": "{title}", "header": False, "clean": False, "merge": False,
+        "after": "", "before": "", "min_minutes": 0, "max_minutes": 0, "skip_shorts": False, "skip_live": False}
+
+
+def test_bad_filter_values_mean_no_filter():
+    chosen = settings.clean_options({"after": "yesterday", "min_minutes": "abc", "max_minutes": -5})
+    assert (chosen["after"], chosen["min_minutes"], chosen["max_minutes"]) == ("", 0, 0)
+
+
+def test_minutes_typed_in_the_page_become_numbers():
+    assert settings.clean_options({"min_minutes": "5"})["min_minutes"] == 5

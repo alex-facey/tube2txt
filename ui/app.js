@@ -35,6 +35,16 @@ const preview = document.getElementById("preview");
 const cleanBox = document.getElementById("clean");
 const mergeBox = document.getElementById("merge");
 const copyButton = document.getElementById("copy-btn");
+const afterInput = document.getElementById("after");
+const beforeInput = document.getElementById("before");
+const minInput = document.getElementById("min-minutes");
+const maxInput = document.getElementById("max-minutes");
+const shortsBox = document.getElementById("skip-shorts");
+const liveBox = document.getElementById("skip-live");
+const historyCount = document.getElementById("history-count");
+const clearButton = document.getElementById("clear-btn");
+const skippedHead = document.getElementById("skipped-head");
+const skippedList = document.getElementById("skipped");
 
 let videos = [];
 let folder = "";
@@ -136,6 +146,12 @@ function currentOptions() {
     header: headerBox.checked,
     clean: cleanBox.checked,
     merge: mergeBox.checked,
+    after: afterInput.value,
+    before: beforeInput.value,
+    min_minutes: minInput.value,
+    max_minutes: maxInput.value,
+    skip_shorts: shortsBox.checked,
+    skip_live: liveBox.checked,
   };
 }
 
@@ -162,8 +178,25 @@ function showOptions(saved) {
   headerBox.checked = saved.header === true;
   cleanBox.checked = saved.clean === true;
   mergeBox.checked = saved.merge === true;
+  afterInput.value = saved.after || "";
+  beforeInput.value = saved.before || "";
+  minInput.value = saved.min_minutes || "";
+  maxInput.value = saved.max_minutes || "";
+  shortsBox.checked = saved.skip_shorts === true;
+  liveBox.checked = saved.skip_live === true;
   syncOptions();
 }
+
+async function showHistory() {
+  const total = await window.pywebview.api.history_count();
+  historyCount.textContent = `${total} downloaded`;
+  clearButton.hidden = total === 0;
+}
+
+clearButton.addEventListener("click", async () => {
+  await window.pywebview.api.clear_history();
+  showHistory();
+});
 
 optionsBox.addEventListener("change", () => {
   syncOptions();
@@ -193,13 +226,14 @@ function fillList(headElement, listElement, items, describe) {
 }
 
 function showResult(outcome) {
-  const { saved, no_captions, failed, stopped, merged } = outcome;
-  resultLine.textContent = `${stopped ? "Stopped. " : ""}Saved ${saved.length} / No captions ${no_captions.length} / Failed ${failed.length}`;
+  const { saved, no_captions, failed, skipped, stopped, merged } = outcome;
+  resultLine.textContent = `${stopped ? "Stopped. " : ""}Saved ${saved.length} / No captions ${no_captions.length} / Failed ${failed.length} / Skipped ${skipped.length}`;
   if (merged) addLog(`merged: ${merged.file} (~${merged.tokens.toLocaleString("en-US")} tokens)`);
   copyButton.textContent = "Copy all";
   copyButton.hidden = saved.length === 0;
   fillList(noCaptionsHead, noCaptionsList, no_captions, (video) => video.title);
   fillList(failedHead, failedList, failed, (video) => `${video.title} (${video.reason})`);
+  fillList(skippedHead, skippedList, skipped, (video) => `${video.title} (${video.reason})`);
   resultBox.hidden = false;
 }
 
@@ -239,7 +273,7 @@ function addLog(text) {
 }
 // it hangs off window because python calls it by name
 window.onProgress = ({ done, total, title, status, reason, tokens }) => {
-  const labels = { saved: "saved", added: "added", no_captions: "no captions", failed: `failed (${reason})` };
+  const labels = { saved: "saved", added: "added", no_captions: "no captions", failed: `failed (${reason})`, skipped: `skipped (${reason})` };
   let line = `${labels[status]}: ${title}`;
   if (status === "saved" || status === "added") {
     line += ` (~${tokens.toLocaleString("en-US")} tokens)`;
@@ -252,6 +286,7 @@ window.onProgress = ({ done, total, title, status, reason, tokens }) => {
 // start_download returns before the work is finished so the final result has to arrive separately 
 window.onDone = (outcome) => {
   setRunning(false);
+  showHistory();
   if (outcome.ok) {
     showResult(outcome);
     addLog(outcome.stopped ? "stopped." : "done.");
@@ -302,4 +337,5 @@ window.addEventListener("pywebviewready", async () => {
   const saved = await window.pywebview.api.get_settings();
   showFolder(saved.folder);
   showOptions(saved);
+  showHistory();
 });
