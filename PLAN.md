@@ -74,7 +74,7 @@ It should look cool and custom, not like a default app with new colours. Startin
   - [x] `cli.py` daily check
   - [x] "Check daily" toggle sets up Windows Task Scheduler
   - [x] Tests, doc, quiz
-- [ ] Step 8: Polish and release (custom pixel touches: block-style progress bar, hover and click effects, blinking cursor, pixel logo, small animations; then .exe with PyInstaller, README screenshot or GIF, GitHub release)
+- [x] Step 8: Polish and release (custom pixel touches: block-style progress bar, hover and click effects, blinking cursor, pixel logo, small animations; then .exe with PyInstaller, README screenshot or GIF, GitHub release)
   - [x] Block progress bar, hover and click effects
   - [x] Blinking cursor, pixel logo, small animations
   - [x] Auto-split in merge mode: split the merged file into numbered parts under a token limit I can set (default 150k), only between videos
