@@ -58,13 +58,15 @@ def fetch_details(video_id):
 
 # extractflat lists the videos without opening each one.
 # has_tabs means: "an entry has its own list of videos"
-def fetch_videos(link):
+def fetch_videos(link, limit=None):
     options = {
         "extract_flat": "in_playlist",
         "quiet": True,
         "no_warnings": True,
         "skip_download": True,
     }
+    if limit:
+        options["playlistend"] = limit
     with yt_dlp.YoutubeDL(options) as ydl:
         info = ydl.extract_info(link, download=False)
 
@@ -82,4 +84,4 @@ def fetch_videos(link):
         videos = [to_video(info)]
         name = info.get("channel") or info.get("uploader") or "Video"
 
-    return {"kind": kind, "name": name, "videos": videos}
+    return {"kind": kind, "name": name, "videos": videos, "channel": info.get("channel"), "channel_id": info.get("channel_id")}

@@ -11,7 +11,7 @@ const selectBox = document.getElementById("select-box");
 const tally = document.getElementById("tally");
 const list = document.getElementById("list");
 const rowTemplate = document.getElementById("row-template");
-const folderLabel = document.getElementById("folder");
+const folderLabels = document.querySelectorAll(".folder");
 const folderButton = document.getElementById("folder-btn");
 const downloadButton = document.getElementById("download-btn");
 const resultBox = document.getElementById("result");
@@ -45,6 +45,21 @@ const historyCount = document.getElementById("history-count");
 const clearButton = document.getElementById("clear-btn");
 const skippedHead = document.getElementById("skipped-head");
 const skippedList = document.getElementById("skipped");
+const navLinks = document.querySelectorAll(".nav a[data-page]");
+const watchForm = document.getElementById("watch-form");
+const watchInput = document.getElementById("watch-link");
+const watchButton = document.getElementById("watch-btn");
+const watchStatus = document.getElementById("watch-status");
+const watchTotal = document.getElementById("watch-total");
+const watchEmpty = document.getElementById("watch-empty");
+const watchLog = document.getElementById("watch-log");
+const watchFolderButton = document.getElementById("watch-folder-btn");
+const watchStopButton = document.getElementById("watch-stop-btn");
+const lastCheck = document.getElementById("last-check");
+const channelList = document.getElementById("channels");
+const channelTemplate = document.getElementById("channel-template");
+const dailyBox = document.getElementById("daily");
+const checkButton = document.getElementById("check-btn");
 
 let videos = [];
 let folder = "";
@@ -211,8 +226,10 @@ templateInput.addEventListener("keydown", (event) => {
 
 function showFolder(path) {
   folder = path || "";
-  folderLabel.textContent = folder || "No folder chosen";
-  folderLabel.title = folder;
+  for (const label of folderLabels) {
+    label.textContent = folder || "No folder chosen";
+    label.title = folder;
+  }
 }
 
 function fillList(headElement, listElement, items, describe) {
@@ -242,10 +259,13 @@ function tickedVideos() {
   return videos.filter((video) => ids.has(video.id));
 }
 
-folderButton.addEventListener("click", async () => {
+async function chooseFolder() {
   const chosen = await window.pywebview.api.pick_folder();
   if (chosen) showFolder(chosen);
-});
+}
+
+folderButton.addEventListener("click", chooseFolder);
+watchFolderButton.addEventListener("click", chooseFolder);
 
 function setRunning(running) {
   downloadButton.hidden = running;
@@ -265,22 +285,27 @@ function showProgress(done, total) {
   bar.setAttribute("aria-valuenow", done);
 }
 
-function addLog(text) {
+function addLog(text, target = log) {
   const li = document.createElement("li");
   li.textContent = text;
-  log.appendChild(li);
-  log.scrollTop = log.scrollHeight;
+  target.appendChild(li);
+  target.scrollTop = target.scrollHeight;
 }
-// it hangs off window because python calls it by name
-window.onProgress = ({ done, total, title, status, reason, tokens }) => {
+
+function describeVideo({ title, status, reason, tokens }) {
   const labels = { saved: "saved", added: "added", no_captions: "no captions", failed: `failed (${reason})`, skipped: `skipped (${reason})` };
   let line = `${labels[status]}: ${title}`;
   if (status === "saved" || status === "added") {
     line += ` (~${tokens.toLocaleString("en-US")} tokens)`;
     if (reason) line += ` [${reason}]`;
   }
-  showProgress(done, total);
-  addLog(line);
+  return line;
+}
+
+// it hangs off window because python calls it by name
+window.onProgress = (event) => {
+  showProgress(event.done, event.total);
+  addLog(describeVideo(event));
 };
 
 // start_download returns before the work is finished so the final result has to arrive separately 
@@ -333,9 +358,159 @@ stopButton.addEventListener("click", async () => {
   await window.pywebview.api.stop_download();
 });
 
+for (const link of navLinks) {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    for (const other of navLinks) {
+      other.toggleAttribute("aria-current", false);
+      document.getElementById(other.dataset.page).hidden = other !== link;
+    }
+    link.setAttribute("aria-current", "page");
+  });
+}
+
+function showLastCheck(last) {
+  if (!last) {
+    lastCheck.textContent = "Not checked yet";
+    return;
+  }
+  const problems = last.errors ? `, ${last.errors} failed` : "";
+  lastCheck.textContent = `Checked ${last.time}: ${last.saved} saved${problems}`;
+}
+
+async function showWatchlist() {
+  const { channels, last_check } = await window.pywebview.api.get_watchlist();
+  channelList.replaceChildren();
+  for (const channel of channels) {
+    const row = channelTemplate.content.cloneNode(true);
+    const button = row.querySelector("button");
+    row.querySelector("li").dataset.id = channel.id;
+    row.querySelector(".title").textContent = channel.name;
+    button.setAttribute("aria-label", `Remove ${channel.name}`);
+    button.addEventListener("click", async () => {
+      await window.pywebview.api.remove_channel(channel.id);
+      showWatchlist();
+    });
+    channelList.appendChild(row);
+  }
+  watchTotal.textContent = `${channels.length} ${channels.length === 1 ? "channel" : "channels"}`;
+  watchEmpty.hidden = channels.length > 0;
+  channelList.hidden = channels.length === 0;
+  showLastCheck(last_check);
+  return channels;
+}
+
+function setChecking(checking) {
+  checkButton.hidden = checking;
+  watchStopButton.hidden = !checking;
+  watchStopButton.disabled = false;
+  watchStopButton.textContent = "Stop";
+  watchButton.disabled = checking;
+  watchFolderButton.disabled = checking;
+  for (const button of channelList.querySelectorAll("button")) button.disabled = checking;
+}
+
+async function checkWatchlist() {
+  watchStatus.textContent = "";
+  watchLog.replaceChildren();
+  watchLog.hidden = true;
+  setChecking(true);
+  try {
+    const started = await window.pywebview.api.check_watchlist();
+    if (!started.ok) {
+      watchStatus.textContent = started.error;
+      setChecking(false);
+    }
+  } catch (error) {
+    watchStatus.textContent = "Could not reach the app. Try restarting it.";
+    setChecking(false);
+  }
+}
+
+function describeState({ state, saved, waiting }) {
+  if (state === "checking") return "checking";
+  if (state === "error") return "could not check";
+  const parts = [];
+  if (saved) parts.push(`${saved} saved`);
+  if (waiting) parts.push(`${waiting} to retry`);
+  return parts.join(", ") || "up to date";
+}
+
+window.onChannel = (event) => {
+  const row = [...channelList.children].find((item) => item.dataset.id === event.id);
+  if (!row) return;
+  row.classList.toggle("checking", event.state === "checking");
+  row.querySelector(".state").textContent = describeState(event);
+};
+
+window.onWatchProgress = (event) => {
+  watchLog.hidden = false;
+  addLog(describeVideo(event), watchLog);
+};
+
+window.onWatchDone = (outcome) => {
+  setChecking(false);
+  showHistory();
+  if (!outcome.ok) {
+    for (const row of channelList.children) row.classList.remove("checking");
+    watchStatus.textContent = outcome.error;
+  } else if (outcome.stopped) {
+    watchStatus.textContent = "Stopped. The rest will be checked next time.";
+  } else {
+    showLastCheck(outcome);
+  }
+};
+
+watchForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  watchStatus.textContent = "";
+  watchButton.disabled = true;
+  checkButton.disabled = true;
+  watchButton.textContent = "Adding...";
+  try {
+    const added = await window.pywebview.api.add_channel(watchInput.value);
+    if (added.ok) {
+      watchInput.value = "";
+      await showWatchlist();
+    } else {
+      watchStatus.textContent = added.error;
+    }
+  } catch (error) {
+    watchStatus.textContent = "Could not reach the app. Try restarting it.";
+  } finally {
+    watchButton.disabled = false;
+    checkButton.disabled = false;
+    watchButton.textContent = "Watch channel";
+  }
+});
+
+checkButton.addEventListener("click", checkWatchlist);
+
+watchStopButton.addEventListener("click", async () => {
+  watchStopButton.disabled = true;
+  watchStopButton.textContent = "Stopping...";
+  await window.pywebview.api.stop_download();
+});
+
+dailyBox.addEventListener("change", async () => {
+  watchStatus.textContent = "";
+  dailyBox.disabled = true;
+  const changed = await window.pywebview.api.set_daily(dailyBox.checked);
+  if (!changed.ok) {
+    dailyBox.checked = !dailyBox.checked;
+    watchStatus.textContent = changed.error;
+  }
+  dailyBox.disabled = false;
+});
+
 window.addEventListener("pywebviewready", async () => {
   const saved = await window.pywebview.api.get_settings();
   showFolder(saved.folder);
   showOptions(saved);
   showHistory();
+  const channels = await showWatchlist();
+  // starts the check when the app opens
+  // waits until the page is ready so the page can show the updates
+  if (channels.length > 0) checkWatchlist();
+  dailyBox.checked = await window.pywebview.api.daily_is_on();
 });

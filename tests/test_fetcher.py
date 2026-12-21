@@ -105,3 +105,13 @@ def test_marks_shorts_and_keeps_the_live_status():
     stream = fetcher.to_video({"id": "b", "live_status": "was_live"})
     assert short["short"] is True
     assert (stream["short"], stream["live_status"]) == (False, "was_live")
+
+
+def test_a_limit_is_passed_to_yt_dlp(monkeypatch):
+    seen = []
+    fake = fake_ydl({"title": "x", "channel_id": "UC1", "entries": []})
+    monkeypatch.setattr(fetcher.yt_dlp, "YoutubeDL", lambda options: seen.append(options) or fake(options))
+    assert fetcher.fetch_videos("https://youtube.com/@chan", 50)["channel_id"] == "UC1"
+    fetcher.fetch_videos("https://youtube.com/@chan")
+    assert seen[0]["playlistend"] == 50
+    assert "playlistend" not in seen[1]

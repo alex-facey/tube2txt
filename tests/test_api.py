@@ -2,7 +2,7 @@ import threading
 
 from tube2txt.api import Api
 from tube2txt import api as api_module
-from tube2txt.core import fetcher, runner, settings
+from tube2txt.core import fetcher, runner, settings, watcher
 
 
 def test_empty_link_asks_for_a_link():
@@ -166,3 +166,56 @@ def test_the_transcripts_stay_in_python_until_the_page_asks(monkeypatch):
     api._thread.join(timeout=5)
     assert api.get_transcripts() == "all the text"
     assert "all the text" not in window.scripts[-1]
+
+
+def ready_to_check(monkeypatch, folder="C:/out", channels=(1,)):
+    window = RecordingWindow()
+    monkeypatch.setattr(api_module.webview, "windows", [window])
+    monkeypatch.setattr(settings, "load", lambda: {"folder": folder})
+    monkeypatch.setattr(watcher, "load", lambda: {"channels": list(channels), "last_check": None})
+    return window
+
+
+def test_check_pushes_its_events_then_the_result(monkeypatch):
+    def fake_check(folder, options, on_channel, on_progress, stop_event):
+        on_channel({"id": "a"})
+        on_progress({"done": 1})
+        return {"saved": 1}
+
+    window = ready_to_check(monkeypatch)
+    monkeypatch.setattr(watcher, "check", fake_check)
+    api = Api()
+    assert api.check_watchlist() == {"ok": True}
+    api._thread.join(timeout=5)
+    assert window.scripts == ['onChannel({"id": "a"})', 'onWatchProgress({"done": 1})', 'onWatchDone({"ok": true, "saved": 1})']
+
+
+def test_check_needs_a_channel_and_a_folder(monkeypatch):
+    ready_to_check(monkeypatch, channels=())
+    assert "channel" in Api().check_watchlist()["error"]
+    ready_to_check(monkeypatch, folder="")
+    assert "folder" in Api().check_watchlist()["error"]
+
+
+def test_a_download_waits_for_the_check(monkeypatch):
+    release = threading.Event()
+    ready_to_check(monkeypatch)
+    monkeypatch.setattr(watcher, "check", lambda *args, **options: release.wait(timeout=5) and {})
+    api = Api()
+    api.check_watchlist()
+    second = api.start_download([{"id": "a", "title": "T"}], "C:/out")
+    release.set()
+    api._thread.join(timeout=5)
+    assert second["ok"] is False
+    assert "watchlist" in second["error"]
+
+
+def test_add_channel_turns_problems_into_messages(monkeypatch):
+    def offline(link):
+        raise RuntimeError("secret stack trace text")
+
+    assert "not a channel link" in Api().add_channel("youtube.com/watch?v=x")["error"]
+    monkeypatch.setattr(watcher, "add", offline)
+    result = Api().add_channel("youtube.com/@name")
+    assert result["ok"] is False
+    assert "secret" not in result["error"]

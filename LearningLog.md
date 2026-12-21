@@ -13,3 +13,6 @@
 - youtube leaves a "quick list" that has some details about each video 
 - use a unique ID to track things becaus enames can change or repeat in the future
 - do cheap checks first and only make a slow request when you actually need the data
+- when two threads edit the same file, use a lock so they take runs
+- only mark work as finished if it worked so failures get retried
+- let the operating system run scheduled jobs
