@@ -107,7 +107,7 @@ def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=N
         count = tokens.estimate(content)
         saved.append({**video, "file": path.relative_to(folder).as_posix(), "tokens": count})
         if on_saved:
-            on_saved([video["id"]])
+            on_saved([video])
         report(video, "saved", note, count)
     stopped = len(saved) + len(no_captions) + len(failed) + len(skipped) < len(videos)
     # its built even without merge mode so "Copy all" always works
@@ -127,7 +127,7 @@ def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=N
             first += len(part)
         # in merge mode: records the merged videos only after the combined file is written. If writing fails they arent wrongly marked as sdownlaoded   
         if on_saved:
-            on_saved([video["id"] for video in saved])
+            on_saved(list(saved))
     return {
         "saved": saved, "no_captions": no_captions, "failed": failed, "skipped": skipped, "stopped": stopped,
         "merged": merged, "combined": combined,

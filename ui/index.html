@@ -22,7 +22,8 @@
 
   <aside class="sidebar">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 16 14" aria-hidden="true"><path d="M0 0h2v2h-2zM0 2h4v2h-4zM0 4h6v2h-6zM0 6h8v2h-8zM0 8h6v2h-6zM0 10h4v2h-4zM0 12h2v2h-2z"/><path class="line" d="M9 2h7v2h-7z"/><path class="line" d="M9 6h5v2h-5zM15 6h1v1h-1zM14 7h1v1h-1z"/><path class="line" d="M9 10h3v2h-3zM13 10h1v1h-1zM12 11h1v1h-1z"/></svg>
+      <!-- the logo -->
+      <svg class="logo" viewBox="0 0 15 9" aria-hidden="true"><path d="M0 0h15v9h-15z"/><path class="line" d="M2 2h3v1h-3zM3 3h1v4h-1z"/><path class="line" d="M6 2h3v1h-3zM8 3h1v1h-1zM6 4h3v1h-3zM6 5h1v1h-1zM6 6h3v1h-3z"/><path class="line" d="M10 2h3v1h-3zM11 3h1v4h-1z"/></svg>
       <span class="wordmark">Tube2Txt</span>
     </div>
 
@@ -37,13 +38,15 @@
         <span class="label">Watchlist</span>
         <svg class="pointer" aria-hidden="true"><use href="#i-pointer"/></svg>
       </a>
-      <a href="#">
+      <a href="#" data-page="history-page">
         <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>
         <span class="label">History</span>
+        <svg class="pointer" aria-hidden="true"><use href="#i-pointer"/></svg>
       </a>
-      <a href="#">
+      <a href="#" data-page="settings-page">
         <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
         <span class="label">Settings</span>
+        <svg class="pointer" aria-hidden="true"><use href="#i-pointer"/></svg>
       </a>
     </nav>
 
@@ -250,6 +253,61 @@
         </div>
       </section>
     </div>
+
+    <div class="page" id="history-page" hidden>
+      <header class="head">
+        <h1>History</h1>
+        <p>Videos you have downloaded.</p>
+      </header>
+
+      <p class="status" role="status"></p>
+
+      <section class="panel" aria-label="Downloaded videos">
+        <div class="summary">
+          <span class="name" id="history-total">0 videos</span>
+          <span class="info" tabindex="0" aria-describedby="tip-past">i<span class="tip" id="tip-past" role="tooltip">These are skipped the next time you download. Clearing the history keeps your files.</span></span>
+          <button class="small-btn" id="history-clear-btn" type="button" hidden>Clear history</button>
+        </div>
+        <p class="empty" id="history-empty">Nothing downloaded yet. Videos you save show up here, newest first.</p>
+        <ul class="list" id="history-list" hidden></ul>
+      </section>
+    </div>
+
+    <div class="page" id="settings-page" hidden>
+      <header class="head">
+        <h1>Settings</h1>
+        <p>Defaults for every page.</p>
+      </header>
+
+      <p class="status" id="settings-status" role="status"></p>
+
+      <section class="panel fit" aria-label="Settings">
+        <div class="setting">
+          <span class="option-label">Folder</span>
+          <span class="folder" title="">No folder chosen</span>
+          <button class="small-btn" id="settings-folder-btn" type="button">Choose</button>
+        </div>
+        <div class="setting">
+          <span class="option-label">Daily</span>
+          <label class="check">
+            <input type="checkbox" id="settings-daily">
+            <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <span>Check the watchlist daily at 12:00</span>
+          </label>
+          <span class="info" tabindex="0" aria-describedby="tip-settings-daily">i<span class="tip" id="tip-settings-daily" role="tooltip">Windows runs a short hidden check once a day, even when the app is closed. If your PC is off at 12:00, it runs once it is back on.</span></span>
+        </div>
+        <div class="setting">
+          <label class="option-label" for="settings-split">Size</label>
+          <input class="entry tokens" type="number" id="settings-split" min="1000" step="1000" value="150000">
+          <span>tokens per file with One file</span>
+          <span class="info" tabindex="0" aria-describedby="tip-settings-split">i<span class="tip" id="tip-settings-split" role="tooltip">If One file goes over this, it is saved as numbered parts that each fit. A video is never cut in half.</span></span>
+        </div>
+      </section>
+    </div>
+
+    <template id="past-template">
+      <li class="past"><span class="title"></span><span class="meta"></span><span class="meta"></span></li>
+    </template>
 
     <template id="channel-template">
       <li class="channel">

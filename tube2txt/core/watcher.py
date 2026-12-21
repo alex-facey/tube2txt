@@ -136,7 +136,7 @@ def check(folder, options, path=None, history_path=None, fetch=fetcher.fetch_vid
             options=options,
             name=channel["name"],
             downloaded=history.load(history_path),
-            on_saved=lambda video_ids: history.add(video_ids, history_path),
+            on_saved=lambda saved: history.add(saved, history_path),
         )
         # only saved or skipped videos are marked as seen
         # videos with no captions yet are left out

@@ -179,7 +179,7 @@ def words(video_id):
 
 def test_downloaded_videos_are_skipped_and_new_ones_recorded(tmp_path):
     recorded = []
-    result = runner.run([video("a", "A"), video("b", "B")], tmp_path, get_transcript=words, downloaded={"a"}, on_saved=recorded.extend)
+    result = runner.run([video("a", "A"), video("b", "B")], tmp_path, get_transcript=words, downloaded={"a"}, on_saved=lambda saved: recorded.extend(item["id"] for item in saved))
     assert [item["reason"] for item in result["skipped"]] == ["already downloaded"]
     assert recorded == ["b"]
     assert result["stopped"] is False
@@ -189,9 +189,9 @@ def test_downloaded_videos_are_skipped_and_new_ones_recorded(tmp_path):
 def test_a_merged_download_is_recorded_after_the_file_is_written(tmp_path):
     recorded = []
 
-    def record(ids):
+    def record(saved):
         assert list(tmp_path.glob("*.txt"))
-        recorded.extend(ids)
+        recorded.extend(item["id"] for item in saved)
 
     runner.run([video("a", "A"), video("b", "B")], tmp_path, get_transcript=words, options={"merge": True}, on_saved=record)
     assert recorded == ["a", "b"]
@@ -224,7 +224,7 @@ def test_a_failed_filter_lookup_keeps_the_video(tmp_path):
 def test_a_big_merge_is_split_into_numbered_parts(tmp_path):
     videos = [video("a", "A"), video("b", "B"), video("c", "C")]
     recorded = []
-    result = runner.run(videos, tmp_path, get_transcript=fake_get, options={"merge": True, "split_tokens": 8}, name="L", on_saved=recorded.extend)
+    result = runner.run(videos, tmp_path, get_transcript=fake_get, options={"merge": True, "split_tokens": 8}, name="L", on_saved=lambda saved: recorded.extend(item["id"] for item in saved))
     assert [part["file"] for part in result["merged"]] == ["L (part 1).txt", "L (part 2).txt"]
     assert (tmp_path / "L (part 1).txt").read_text(encoding="utf-8") == "A\n\ntext of a\n\n\nB\n\ntext of b"
     assert (tmp_path / "L (part 2).txt").read_text(encoding="utf-8") == "C\n\ntext of c"
