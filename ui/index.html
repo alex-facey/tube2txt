@@ -128,6 +128,35 @@
           </label>
           <span class="info" tabindex="0" aria-describedby="tip-merge">i<span class="tip" id="tip-merge" role="tooltip">Puts every transcript into one file named after the playlist or channel. Works with txt, md, AI ready and json.</span></span>
         </div>
+        <div class="option-row">
+          <span class="option-label">Only</span>
+          <input class="entry date" type="date" id="after" aria-label="Uploaded from">
+          <span>to</span>
+          <input class="entry date" type="date" id="before" aria-label="Uploaded up to">
+          <span class="info" tabindex="0" aria-describedby="tip-date">i<span class="tip" id="tip-date" role="tooltip">Keeps videos uploaded between these dates. Each video has to be looked up first, so this is slower.</span></span>
+          <input class="entry minutes" type="number" id="min-minutes" min="0" step="1" placeholder="min" aria-label="Shortest length in minutes">
+          <span>to</span>
+          <input class="entry minutes" type="number" id="max-minutes" min="0" step="1" placeholder="max" aria-label="Longest length in minutes">
+          <span>mins</span>
+        </div>
+        <div class="option-row">
+          <span class="option-label">Skip</span>
+          <label class="check">
+            <input type="checkbox" id="skip-shorts">
+            <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <span>Shorts</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="skip-live">
+            <span class="box"><svg class="tick" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <span>Livestreams</span>
+          </label>
+          <span class="history">
+            <span id="history-count">0 downloaded</span>
+            <span class="info" tabindex="0" aria-describedby="tip-history">i<span class="tip" id="tip-history" role="tooltip">Videos you have already downloaded are skipped. Clearing the history keeps your files.</span></span>
+            <button class="small-btn" id="clear-btn" type="button" hidden>Clear history</button>
+          </span>
+        </div>
       </fieldset>
 
       <section class="run" id="run" aria-label="Download progress" hidden>
@@ -146,6 +175,8 @@
         <ul class="result-list" id="no-captions"></ul>
         <p class="result-head" id="failed-head" hidden>Failed</p>
         <ul class="result-list" id="failed"></ul>
+        <p class="result-head" id="skipped-head" hidden>Skipped</p>
+        <ul class="result-list" id="skipped"></ul>
       </section>
 
       <div class="footer">

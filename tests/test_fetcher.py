@@ -14,6 +14,8 @@ def test_to_video_keeps_the_fields_we_use():
         "duration": 61,
         "date": "20240102",
         "channel": "Chan",
+        "live_status": None,
+        "short": False,
     }
 
 
@@ -96,3 +98,10 @@ def fake_ydl(info):
             return info
 
     return FakeYoutubeDL
+
+
+def test_marks_shorts_and_keeps_the_live_status():
+    short = fetcher.to_video({"id": "a", "url": "https://www.youtube.com/shorts/a"})
+    stream = fetcher.to_video({"id": "b", "live_status": "was_live"})
+    assert short["short"] is True
+    assert (stream["short"], stream["live_status"]) == (False, "was_live")

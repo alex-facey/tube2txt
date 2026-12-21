@@ -1,7 +1,7 @@
 import threading
 from pathlib import Path
 
-from tube2txt.core import cleaner, fetcher, formats, naming, tokens, transcripts
+from tube2txt.core import cleaner, fetcher, filters, formats, naming, tokens, transcripts
 
 # the extra lookup is slow so it only happens when the chosen options use it
 def needs_details(kind, template, header):
@@ -11,7 +11,7 @@ def needs_details(kind, template, header):
 
 
 # main loop that saves each ticked video
-def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=None, stop_event=None, delay=0, options=None, get_details=fetcher.fetch_details, name=None):
+def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=None, stop_event=None, delay=0, options=None, get_details=fetcher.fetch_details, name=None, downloaded=(), on_saved=None):
     stop_event = stop_event or threading.Event()
     options = options or {}
     kind = options.get("format") or "txt"
@@ -28,19 +28,52 @@ def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=N
     # the runner calles whatever function its given so it needs no window and can be tested alone
     def report(video, status, reason=None, count=None):
         if on_progress:
-            done = len(saved) + len(no_captions) + len(failed)
+            done = len(saved) + len(no_captions) + len(failed) + len(skipped)
             on_progress({"done": done, "total": len(videos), "title": video["title"], "status": status, "reason": reason, "tokens": count})
+
+    def look_up(video):
+        try:
+            found = get_details(video["id"])
+        except Exception:
+            return video, False
+        return {**video, **{key: value for key, value in found.items() if value}}, True
+
+    def skip(video, reason):
+        skipped.append({**video, "reason": reason})
+        report(video, "skipped", reason)
 
     Path(folder).mkdir(parents=True, exist_ok=True)
     saved = []
     no_captions = []
     failed = []
-    for index, video in enumerate(videos):
-        if index:
-            # pauses like a sleep but wakes at once if stop button pressed
-            stop_event.wait(delay)
+    skipped = []
+    requested = False
+    for video in videos:
         if stop_event.is_set():
             break
+        # skips a video early so a skipped video costs no waiting and no requests to youtube
+        unwanted = "already downloaded" if video["id"] in downloaded else filters.reason(video, options)
+        if unwanted:
+            skip(video, unwanted)
+            continue
+        if requested:
+            # pauses like a sleep but wakes at once if stop button pressed
+            stop_event.wait(delay)
+            if stop_event.is_set():
+                break
+        requested = True
+        note = None
+        # fetches the missing details and filters again, since the first check didnt have them 
+        # it remmbers the lookup so the same video isnt fetched twice 
+        looked_up = filters.needs_lookup(video, options)
+        if looked_up:
+            video, found = look_up(video)
+            if not found:
+                note = "filters not checked"
+            unwanted = filters.reason(video, options)
+            if unwanted:
+                skip(video, unwanted)
+                continue
         try:
             snippets = get_transcript(video["id"])
         except transcripts.NoCaptions:
@@ -53,13 +86,10 @@ def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=N
             failed.append({**video, "reason": type(error).__name__})
             report(video, "failed", type(error).__name__)
             continue
-        note = None
-        if needs_details(kind, template, header):
+        if not looked_up and needs_details(kind, template, header):
             # if the lookup fails, the transcript is still worth saving
-            try:
-                found = get_details(video["id"])
-                video = {**video, **{key: value for key, value in found.items() if value}}
-            except Exception:
+            video, found = look_up(video)
+            if not found:
                 note = "no date or channel"
         if clean:
             snippets = cleaner.clean(snippets)
@@ -76,8 +106,10 @@ def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=N
         path.write_text(content, encoding="utf-8")
         count = tokens.estimate(content)
         saved.append({**video, "file": path.relative_to(folder).as_posix(), "tokens": count})
+        if on_saved:
+            on_saved([video["id"]])
         report(video, "saved", note, count)
-    stopped = len(saved) + len(no_captions) + len(failed) < len(videos)
+    stopped = len(saved) + len(no_captions) + len(failed) + len(skipped) < len(videos)
     # its built even without merge mode so "Copy all" always works
     combined = formats.merge(kind, blocks, name) if blocks else ""
     merged = None
@@ -85,7 +117,10 @@ def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=N
         path = naming.free_path(folder, [naming.merged_name(name)], extension, saved[0]["id"])
         path.write_text(combined, encoding="utf-8")
         merged = {"file": path.name, "tokens": tokens.estimate(combined)}
+        # in merge mode: records the merged videos only after the combined file is written. If writing fails they arent wrongly marked as sdownlaoded   
+        if on_saved:
+            on_saved([video["id"] for video in saved])
     return {
-        "saved": saved, "no_captions": no_captions, "failed": failed, "stopped": stopped,
+        "saved": saved, "no_captions": no_captions, "failed": failed, "skipped": skipped, "stopped": stopped,
         "merged": merged, "combined": combined,
     }

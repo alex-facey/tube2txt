@@ -695,6 +695,58 @@ li:nth-child(5n) .thumb {
   content: "> ";
 }
 
+.entry {
+  padding: 0 6px;
+  border: var(--u) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 24px;
+  caret-shape: block;
+}
+
+.date {
+  width: 158px;
+}
+
+.minutes {
+  width: 62px;
+}
+
+.entry::placeholder {
+  color: var(--ink);
+}
+
+.history {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.history .tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.small-btn {
+  padding: 0 10px 2px;
+  border: var(--u) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.small-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .run {
   display: flex;
   flex: 0 1 auto;

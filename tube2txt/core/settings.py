@@ -1,10 +1,14 @@
 import json
 import os
+import re
 from pathlib import Path
 
 from tube2txt.core import formats, naming
 
-DEFAULTS = {"folder": "", "format": "txt", "template": naming.DEFAULT_TEMPLATE, "header": False, "clean": False, "merge": False}
+DEFAULTS = {
+    "folder": "", "format": "txt", "template": naming.DEFAULT_TEMPLATE, "header": False, "clean": False, "merge": False,
+    "after": "", "before": "", "min_minutes": 0, "max_minutes": 0, "skip_shorts": False, "skip_live": False,
+}
 
 # Save settings in APPDATA because it is outside the project folder so they survive if app is updated or replaced
 def default_path():
@@ -23,6 +27,18 @@ def load(path=None):
         return dict(DEFAULTS)
     return {**DEFAULTS, **saved}
 
+def clean_date(value):
+    value = str(value or "")
+    return value if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) else ""
+
+
+def clean_minutes(value):
+    try:
+        return max(int(value), 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 # a bad value falls back to the default instead of crashing
 def clean_options(options):
     options = options or {}
@@ -34,6 +50,12 @@ def clean_options(options):
         "header": options.get("header") is True,
         "clean": options.get("clean") is True,
         "merge": options.get("merge") is True,
+        "after": clean_date(options.get("after")),
+        "before": clean_date(options.get("before")),
+        "min_minutes": clean_minutes(options.get("min_minutes")),
+        "max_minutes": clean_minutes(options.get("max_minutes")),
+        "skip_shorts": options.get("skip_shorts") is True,
+        "skip_live": options.get("skip_live") is True,
     }
 
 

@@ -3,7 +3,7 @@ import threading
 
 import webview
 
-from tube2txt.core import fetcher, formats, naming, runner, settings
+from tube2txt.core import fetcher, formats, history, naming, runner, settings
 
 
 # the pause between videos, rapid requests through youtube api can get blocked
@@ -54,6 +54,12 @@ class Api:
             return f"{naming.merged_name(name)}.{extension}"
         return naming.preview(options["template"], video or {}, extension)
 
+    def history_count(self):
+        return len(history.load())
+
+    def clear_history(self):
+        history.clear()
+
     # the text can be huge so python keeps it until the page asks
     def get_transcripts(self):
         return self._transcripts
@@ -86,6 +92,8 @@ class Api:
                 delay=DELAY_SECONDS,
                 options=options,
                 name=name,
+                downloaded=history.load(),
+                on_saved=history.add,
             )
             self._transcripts = result.pop("combined", "")
             outcome = {"ok": True, **result}

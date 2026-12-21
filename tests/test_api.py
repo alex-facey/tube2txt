@@ -63,7 +63,7 @@ def start_and_wait(monkeypatch, fake_run):
 
 
 def test_download_pushes_progress_then_the_result(monkeypatch):
-    def fake_run(videos, folder, on_progress, stop_event, delay, options, name):
+    def fake_run(videos, folder, on_progress, stop_event, delay, options, name, **history_options):
         on_progress({"done": 1})
         return {"saved": [1]}
 
@@ -148,7 +148,8 @@ def test_save_options_keeps_the_folder(monkeypatch):
     monkeypatch.setattr(settings, "load", lambda: {"folder": "C:/out"})
     monkeypatch.setattr(settings, "save", saved.append)
     Api().save_options({"format": "vtt", "template": "{title}", "header": True})
-    assert saved == [{"folder": "C:/out", "format": "vtt", "template": "{title}", "header": True, "clean": False, "merge": False}]
+    assert saved == [{"folder": "C:/out", "format": "vtt", "template": "{title}", "header": True, "clean": False, "merge": False,
+        "after": "", "before": "", "min_minutes": 0, "max_minutes": 0, "skip_shorts": False, "skip_live": False}]
 
 
 def test_preview_name_of_a_merged_file_uses_the_playlist_name():

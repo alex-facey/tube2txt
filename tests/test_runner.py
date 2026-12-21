@@ -171,3 +171,51 @@ def test_clean_mode_is_applied_to_the_file(tmp_path):
 
     runner.run([video("a", "A")], tmp_path, get_transcript=noisy, options={"clean": True})
     assert (tmp_path / "A.txt").read_text(encoding="utf-8") == "hi\nhi"
+
+
+def words(video_id):
+    return [{"text": "hi", "start": 0, "duration": 1}]
+
+
+def test_downloaded_videos_are_skipped_and_new_ones_recorded(tmp_path):
+    recorded = []
+    result = runner.run([video("a", "A"), video("b", "B")], tmp_path, get_transcript=words, downloaded={"a"}, on_saved=recorded.extend)
+    assert [item["reason"] for item in result["skipped"]] == ["already downloaded"]
+    assert recorded == ["b"]
+    assert result["stopped"] is False
+    assert not (tmp_path / "A.txt").exists()
+
+
+def test_a_merged_download_is_recorded_after_the_file_is_written(tmp_path):
+    recorded = []
+
+    def record(ids):
+        assert list(tmp_path.glob("*.txt"))
+        recorded.extend(ids)
+
+    runner.run([video("a", "A"), video("b", "B")], tmp_path, get_transcript=words, options={"merge": True}, on_saved=record)
+    assert recorded == ["a", "b"]
+
+
+def test_a_date_filter_looks_the_video_up_before_fetching_captions(tmp_path):
+    fetched = []
+
+    def transcript(video_id):
+        fetched.append(video_id)
+        return words(video_id)
+
+    dates = {"a": "20250101", "b": "20260601"}
+    result = runner.run(
+        [video("a", "A"), video("b", "B")], tmp_path, get_transcript=transcript,
+        options={"after": "2026-01-01"}, get_details=lambda video_id: {"date": dates[video_id]},
+    )
+    assert fetched == ["b"]
+    assert [item["reason"] for item in result["skipped"]] == ["too old"]
+
+
+def test_a_failed_filter_lookup_keeps_the_video(tmp_path):
+    def broken(video_id):
+        raise RuntimeError
+
+    result = runner.run([video("a", "A")], tmp_path, get_transcript=words, options={"after": "2026-01-01"}, get_details=broken)
+    assert len(result["saved"]) == 1
