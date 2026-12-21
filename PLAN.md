@@ -68,17 +68,18 @@ It should look cool and custom, not like a default app with new colours. Startin
   - [x] `history.py` saves video IDs and skips them
   - [x] Clear history button
   - [x] Tests, doc, quiz
-- [x] Step 7: Watch a channel (a watchlist of channels; new uploads are checked and downloaded every time I open the app, plus an optional "check daily" toggle that the app sets up in Windows Task Scheduler for me, which runs a short check once a day and then closes, so nothing stays running in the background)
+- [x] Step 7: Watch a channel (a watchlist of channels; new uploads are checked and downloaded every time I open the app, plus an optional "check daily" toggle that the app sets up in Windows Task Scheduler for me, which runs a short hidden check once a day (no app window and no terminal window) and then closes, so nothing stays running in the background)
   - [x] `watcher.py` and the Watchlist page
   - [x] Check for new uploads when the app opens
   - [x] `cli.py` daily check
   - [x] "Check daily" toggle sets up Windows Task Scheduler
   - [x] Tests, doc, quiz
 - [ ] Step 8: Polish and release (custom pixel touches: block-style progress bar, hover and click effects, blinking cursor, pixel logo, small animations; then .exe with PyInstaller, README screenshot or GIF, GitHub release)
-  - [ ] Block progress bar, hover and click effects
-  - [ ] Blinking cursor, pixel logo, small animations
-  - [ ] PyInstaller .exe
-  - [ ] README screenshot or GIF
+  - [x] Block progress bar, hover and click effects
+  - [x] Blinking cursor, pixel logo, small animations
+  - [x] Auto-split in merge mode: split the merged file into numbered parts under a token limit I can set (default 150k), only between videos
+  - [x] PyInstaller .exe
+  - [x] README screenshot or GIF
   - [ ] GitHub release
 
 ## File split

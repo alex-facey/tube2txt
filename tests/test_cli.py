@@ -1,3 +1,4 @@
+from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
@@ -14,11 +15,20 @@ def calls(monkeypatch):
     return seen
 
 
-def test_task_runs_the_check_from_the_project_folder():
-    task = ElementTree.fromstring(cli.task_xml("C:/a & b/pythonw.exe", "C:/a & b").encode("utf-16"))
-    assert task.find(f".//{SPACE}Command").text == "C:/a & b/pythonw.exe"
-    assert task.find(f".//{SPACE}WorkingDirectory").text == "C:/a & b"
-    assert task.find(f".//{SPACE}Arguments").text == "-m tube2txt.cli"
+def parse(xml):
+    task = ElementTree.fromstring(xml.encode("utf-16"))
+    return [task.find(f".//{SPACE}{tag}").text for tag in ("Command", "Arguments", "WorkingDirectory")]
+
+
+def test_task_runs_the_check_from_the_project_folder(monkeypatch):
+    monkeypatch.setattr(cli.sys, "executable", "C:/a & b/python.exe")
+    assert parse(cli.task_xml()) == [str(Path("C:/a & b/pythonw.exe")), "-m tube2txt.cli", str(cli.ROOT)]
+
+
+def test_the_exe_runs_itself_with_check(monkeypatch):
+    monkeypatch.setattr(cli.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(cli.sys, "executable", "C:/a & b/Tube2Txt.exe")
+    assert parse(cli.task_xml()) == [str(Path("C:/a & b/Tube2Txt.exe")), "--check", str(Path("C:/a & b"))]
 
 
 def test_turning_daily_on_and_off(calls):

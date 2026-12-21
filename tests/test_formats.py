@@ -1,6 +1,6 @@
 import json
 
-from tube2txt.core import formats
+from tube2txt.core import formats, tokens
 
 
 def snippet(text, start=0.0, duration=1.0):
@@ -70,3 +70,19 @@ def test_merged_json_is_one_valid_document():
     data = json.loads(formats.merge("json", blocks, "L"))
     assert data["name"] == "L"
     assert [video["title"] for video in data["videos"]] == ["Zoo", "Zoo"]
+
+
+def test_split_keeps_each_part_under_the_limit_and_videos_whole():
+    blocks = ["a" * 40, "b" * 40, "c" * 40]
+    parts = formats.split("txt", blocks, "L", 22)
+    assert parts == [["a" * 40, "b" * 40], ["c" * 40]]
+    assert all(tokens.estimate(formats.merge("txt", part, "L")) <= 22 for part in parts)
+
+
+def test_a_video_bigger_than_the_limit_gets_a_part_of_its_own():
+    assert formats.split("md", ["x" * 400, "y"], "L", 10) == [["x" * 400], ["y"]]
+
+
+def test_a_merge_that_fits_stays_in_one_part():
+    blocks = ['{"title": "A"}', '{"title": "B"}']
+    assert formats.split("json", blocks, "L", 1000) == [blocks]

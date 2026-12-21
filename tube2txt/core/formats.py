@@ -2,9 +2,12 @@
 import html
 import json
 
+from tube2txt.core import tokens
+
 EXTENSIONS = {"txt": "txt", "md": "md", "ai": "md", "srt": "srt", "vtt": "vtt", "json": "json"}
 HEADER_FORMATS = {"txt", "md", "vtt", "json"}
 MERGE_FORMATS = {"txt", "md", "ai", "json"}
+SPLIT_TOKENS = 150_000
 
 
 def to_text(snippets):
@@ -117,3 +120,12 @@ def merge(kind, blocks, name):
         return json.dumps({"name": name, "videos": [json.loads(block) for block in blocks]}, indent=2, ensure_ascii=False)
     gap = "\n\n" if kind in ("md", "ai") else "\n\n\n"
     return gap.join(blocks)
+
+# adds videos to a part until one more would go over the limit so a video is never cut in half
+def split(kind, blocks, name, limit):
+    parts = [[]]
+    for block in blocks:
+        if parts[-1] and tokens.estimate(merge(kind, parts[-1] + [block], name)) > limit:
+            parts.append([])
+        parts[-1].append(block)
+    return parts

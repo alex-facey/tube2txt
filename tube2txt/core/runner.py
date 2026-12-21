@@ -114,9 +114,17 @@ def run(videos, folder, get_transcript=transcripts.get_transcript, on_progress=N
     combined = formats.merge(kind, blocks, name) if blocks else ""
     merged = None
     if merge and blocks:
-        path = naming.free_path(folder, [naming.merged_name(name)], extension, saved[0]["id"])
-        path.write_text(combined, encoding="utf-8")
-        merged = {"file": path.name, "tokens": tokens.estimate(combined)}
+        merged = []
+        first = 0
+        parts = formats.split(kind, blocks, name, options.get("split_tokens") or formats.SPLIT_TOKENS)
+        for number, part in enumerate(parts, start=1):
+            text = formats.merge(kind, part, name)
+            # numbers the files only when theres more then one part
+            label = naming.merged_name(name) + (f" (part {number})" if len(parts) > 1 else "")
+            path = naming.free_path(folder, [label], extension, saved[first]["id"])
+            path.write_text(text, encoding="utf-8")
+            merged.append({"file": path.name, "tokens": tokens.estimate(text)})
+            first += len(part)
         # in merge mode: records the merged videos only after the combined file is written. If writing fails they arent wrongly marked as sdownlaoded   
         if on_saved:
             on_saved([video["id"] for video in saved])

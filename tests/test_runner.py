@@ -134,8 +134,8 @@ def test_merge_writes_one_file_with_every_title(tmp_path):
     result = runner.run(videos, tmp_path, get_transcript=fake_get, options={"merge": True}, name="My list")
     assert [p.name for p in tmp_path.iterdir()] == ["My list.txt"]
     assert (tmp_path / "My list.txt").read_text(encoding="utf-8") == "First\n\ntext of a\n\n\nSecond\n\ntext of b"
-    assert result["merged"]["file"] == "My list.txt"
-    assert result["merged"]["tokens"] > result["saved"][0]["tokens"]
+    assert result["merged"] == [{"file": "My list.txt", "tokens": 9}]
+    assert result["merged"][0]["tokens"] > result["saved"][0]["tokens"]
 
 
 def test_merge_is_ignored_for_subtitle_formats(tmp_path):
@@ -219,3 +219,13 @@ def test_a_failed_filter_lookup_keeps_the_video(tmp_path):
 
     result = runner.run([video("a", "A")], tmp_path, get_transcript=words, options={"after": "2026-01-01"}, get_details=broken)
     assert len(result["saved"]) == 1
+
+
+def test_a_big_merge_is_split_into_numbered_parts(tmp_path):
+    videos = [video("a", "A"), video("b", "B"), video("c", "C")]
+    recorded = []
+    result = runner.run(videos, tmp_path, get_transcript=fake_get, options={"merge": True, "split_tokens": 8}, name="L", on_saved=recorded.extend)
+    assert [part["file"] for part in result["merged"]] == ["L (part 1).txt", "L (part 2).txt"]
+    assert (tmp_path / "L (part 1).txt").read_text(encoding="utf-8") == "A\n\ntext of a\n\n\nB\n\ntext of b"
+    assert (tmp_path / "L (part 2).txt").read_text(encoding="utf-8") == "C\n\ntext of c"
+    assert recorded == ["a", "b", "c"]

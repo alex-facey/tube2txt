@@ -16,3 +16,6 @@
 - when two threads edit the same file, use a lock so they take runs
 - only mark work as finished if it worked so failures get retried
 - let the operating system run scheduled jobs
+- an exe lets people use the app without installing python
+- one codebase can behave differently as a scritp and as an exe 
+- inside a onefile exe, files are unpacked to a temporary folder, so never assume they sit next to your code
