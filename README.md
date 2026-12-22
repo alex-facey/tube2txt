@@ -30,7 +30,7 @@ I wanted a way to mass convert Youtube videos into transcripts, so I could turn 
 - Packaging a Python app into a single .exe with PyInstaller and publishing it as a GitHub release
 - Working like a real team: one GitHub issue and branch per step, pull requests, and a project board to track progress
 
-My rough notes from each step are in [learningLog.md](learningLog.md).
+My rough notes from each step are in [LearningLog.md](LearningLog.md).
 
 ## How to Run/Use
 Windows only.
