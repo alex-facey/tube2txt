@@ -46,6 +46,13 @@ class Api:
         settings.save({**settings.load(), "folder": folder})
         return folder
 
+    def ask_download_folder(self):
+        start = settings.load()["folder"] or ""
+        chosen = webview.windows[0].create_file_dialog(webview.FileDialog.FOLDER, directory=start)
+        if not chosen:
+            return None
+        return chosen[0]
+
     def save_options(self, options):
         settings.save({**settings.load(), **settings.clean_options(options)})
 

@@ -12,7 +12,6 @@ const tally = document.getElementById("tally");
 const list = document.getElementById("list");
 const rowTemplate = document.getElementById("row-template");
 const folderLabels = document.querySelectorAll(".folder");
-const folderButton = document.getElementById("folder-btn");
 const downloadButton = document.getElementById("download-btn");
 const resultBox = document.getElementById("result");
 const resultLine = document.getElementById("result-line");
@@ -21,6 +20,7 @@ const noCaptionsList = document.getElementById("no-captions");
 const failedHead = document.getElementById("failed-head");
 const failedList = document.getElementById("failed");
 const stopButton = document.getElementById("stop-btn");
+const newButton = document.getElementById("new-btn");
 const runBox = document.getElementById("run");
 const bar = document.getElementById("bar");
 const barFill = document.getElementById("bar-fill");
@@ -107,9 +107,7 @@ function updateTally() {
 function renderVideos(result) {
   videos = result.videos;
   collectionName = result.name;
-  copyButton.hidden = true;
-  resultBox.hidden = true;
-  runBox.hidden = true;
+  showSetup();
   list.replaceChildren();
   for (const video of result.videos) {
     const row = rowTemplate.content.cloneNode(true);
@@ -279,6 +277,7 @@ function fillList(headElement, listElement, items, describe) {
 function showResult(outcome) {
   const { saved, no_captions, failed, skipped, stopped, merged } = outcome;
   resultLine.textContent = `${stopped ? "Stopped. " : ""}Saved ${saved.length} / No captions ${no_captions.length} / Failed ${failed.length} / Skipped ${skipped.length}`;
+  resultLine.title = resultLine.textContent;
   for (const part of merged || []) addLog(`merged: ${part.file} (~${part.tokens.toLocaleString("en-US")} tokens)`);
   copyButton.textContent = "Copy all";
   copyButton.hidden = saved.length === 0;
@@ -298,18 +297,26 @@ async function chooseFolder() {
   if (chosen) showFolder(chosen);
 }
 
-folderButton.addEventListener("click", chooseFolder);
 watchFolderButton.addEventListener("click", chooseFolder);
 settingsFolderButton.addEventListener("click", chooseFolder);
 
+function showSetup() {
+  optionsBox.hidden = false;
+  runBox.hidden = true;
+  resultBox.hidden = true;
+  copyButton.hidden = true;
+  newButton.hidden = true;
+  downloadButton.hidden = false;
+}
+
 function setRunning(running) {
-  downloadButton.hidden = running;
+  downloadButton.hidden = true;
+  optionsBox.hidden = true;
   stopButton.hidden = !running;
   stopButton.disabled = false;
   stopButton.textContent = "Stop";
+  newButton.hidden = running;
   findButton.disabled = running;
-  folderButton.disabled = running;
-  optionsBox.hidden = running;
   progressRow.hidden = !running;
   syncBusy();
 }
@@ -364,23 +371,35 @@ window.onDone = (outcome) => {
 downloadButton.addEventListener("click", async () => {
   statusLine.textContent = "";
   const ticked = tickedVideos();
+  if (ticked.length === 0) {
+    statusLine.textContent = "Tick at least one video.";
+    return;
+  }
+  const target = await window.pywebview.api.ask_download_folder();
+  if (!target) return;
   setRunning(true);
   resultBox.hidden = true;
   copyButton.hidden = true;
   log.replaceChildren();
   showProgress(0, ticked.length);
-  runBox.hidden = ticked.length === 0 || !folder;
+  runBox.hidden = false;
   try {
-    const started = await window.pywebview.api.start_download(ticked, folder, currentOptions(), collectionName);
+    const started = await window.pywebview.api.start_download(ticked, target, currentOptions(), collectionName);
     if (!started.ok) {
       statusLine.textContent = started.error;
       setRunning(false);
-      runBox.hidden = true;
+      showSetup();
     }
   } catch (error) {
     statusLine.textContent = "Could not reach the app. Try restarting it.";
     setRunning(false);
+    showSetup();
   }
+});
+
+newButton.addEventListener("click", () => {
+  statusLine.textContent = "";
+  showSetup();
 });
 
 // the page does the copying and shows a message if it fails
