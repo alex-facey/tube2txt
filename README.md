@@ -23,7 +23,14 @@ I wanted a way to mass convert Youtube videos into transcripts, so I could turn 
 - Completely free with no ads: no API keys, paywalls or paid services
 
 ## What I Learned
-*I'll update this section each time I work on it
+- How to build a desktop app with a Python backend and an HTML/CSS/JS frontend using pywebview, and how the page and Python talk through a bridge
+- Running long jobs on a background thread so the window stays responsive, and sending live progress back to the UI
+- Using yt-dlp to turn videos, playlists and channels into video lists, and handling YouTube rate limits and IP blocks
+- Keeping core logic separate from the UI so it can be tested on its own with pytest
+- Packaging a Python app into a single .exe with PyInstaller and publishing it as a GitHub release
+- Working like a real team: one GitHub issue and branch per step, pull requests, and a project board to track progress
+
+My rough notes from each step are in [learningLog.md](learningLog.md).
 
 ## How to Run/Use
 Windows only.
