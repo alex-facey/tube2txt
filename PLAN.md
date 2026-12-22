@@ -82,7 +82,7 @@ It should look cool and custom, not like a default app with new colours. Startin
   - [x] README screenshot or GIF
   - [x] History and Settings pages
   - [x] New logo and app icon
-  - [ ] GitHub release
+  - [x] GitHub release
 
 ## File split
 
