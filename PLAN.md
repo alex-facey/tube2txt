@@ -115,7 +115,7 @@ tube2txt/
   inspo/
   docs/
   .claude/skills/
-  CLAUDE.md, PLAN.md, learningLog.md, README.md, requirements.txt
+  PLAN.md, learningLog.md, README.md, requirements.txt
 ```
 
 | File | Its one job | Step |
